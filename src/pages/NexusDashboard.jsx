@@ -4,7 +4,7 @@ import { LineChart, Line, AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveCont
 const LAYERS = [
   { id: 0, name: "NEXUS", icon: "◈", type: "Command Center", color: "#7c3aed", score: 94, status: "active", metric: "Score: 87/100", desc: "Dashboard & Health Score" },
   { id: 1, name: "VANGUARD", icon: "☎", type: "Action Engine", color: "#2563eb", score: 88, status: "active", metric: "142 leads captured", desc: "Voice AI & Lead Capture" },
-  { id: 2, name: "SPECTRA", icon: "◉", type: "Perception", color: "#0891b2", score: 0, status: "inactive", metric: "Not active", desc: "Visual AI Analysis" },
+  { id: 2, name: "SPECTRA", icon: "◉", type: "Perception", color: "#0891b2", score: 70, status: "active", metric: "82% utilized", desc: "Visual AI Analysis" },
   { id: 3, name: "CORTEX", icon: "⬡", type: "Intelligence", color: "#059669", score: 0, status: "inactive", metric: "Not active", desc: "Business Brain Search" },
   { id: 4, name: "ORACLE", icon: "◎", type: "Prediction", color: "#d97706", score: 0, status: "inactive", metric: "Not active", desc: "Forecasting Engine" },
   { id: 5, name: "FORGE", icon: "⚡", type: "Automation", color: "#dc2626", score: 96, status: "active", metric: "1,847 runs", desc: "Workflow Orchestration" },
@@ -14,7 +14,7 @@ const LAYERS = [
   { id: 9, name: "VAULT", icon: "▣", type: "Financial", color: "#ca8a04", score: 0, status: "inactive", metric: "Not active", desc: "Revenue Recovery" },
   { id: 10, name: "ECHO", icon: "◐", type: "Reputation", color: "#9333ea", score: 91, status: "active", metric: "4.8★ avg", desc: "Review Management" },
   { id: 11, name: "BEACON", icon: "△", type: "Training", color: "#16a34a", score: 0, status: "inactive", metric: "Not active", desc: "AI Onboarding" },
-  { id: 12, name: "TEMPO", icon: "◷", type: "Scheduling", color: "#e11d48", score: 85, status: "active", metric: "82% utilized", desc: "Capacity Optimization" },
+  { id: 12, name: "TEMPO", icon: "◷", type: "Scheduling", color: "#e11d48", score: 85, status: "inactive", metric: "82% utilized", desc: "Capacity Optimization" },
 ];
 
 const LEADS = [
@@ -81,41 +81,41 @@ function HealthGauge({ score }) {
   const color = score >= 80 ? "#00e676" : score >= 50 ? "#ffd600" : "#ff1744";
 
   return (
-    <div style={{ position: "relative", width: 200, height: 120, margin: "0 auto" }}>
+    <div className="relative w-[200px] h-[120px] mx-auto">
       <svg width="200" height="120" viewBox="0 0 200 120">
         <path d={`M 20 110 A ${radius} ${radius} 0 0 1 180 110`} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth={stroke} strokeLinecap="round" />
         <path d={`M 20 110 A ${radius} ${radius} 0 0 1 180 110`} fill="none" stroke={color} strokeWidth={stroke} strokeLinecap="round"
           strokeDasharray={circumference} strokeDashoffset={offset}
           style={{ transition: "stroke-dashoffset 1.5s ease, stroke 0.5s ease", filter: `drop-shadow(0 0 8px ${color}40)` }} />
       </svg>
-      <div style={{ position: "absolute", bottom: 8, left: "50%", transform: "translateX(-50%)", textAlign: "center" }}>
-        <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 42, fontWeight: 800, color, lineHeight: 1, letterSpacing: -2 }}>{score}</div>
-        <div style={{ fontSize: 10, color: "#64748b", letterSpacing: 3, textTransform: "uppercase", marginTop: 2 }}>Health Score</div>
+      <div className="absolute left-1/2 bottom-2 -translate-x-1/2 text-center">
+        <div className="font-mono text-[42px] font-extrabold leading-none tracking-tight" style={{ color, letterSpacing: -2 }}>{score}</div>
+        <div className="text-[10px] text-slate-400 tracking-[0.3em] uppercase mt-1">Health Score</div>
       </div>
     </div>
   );
 }
 
 function StatusDot({ status }) {
-  const colors = { active: "#00e676", inactive: "#334155", warning: "#ffd600", critical: "#ff1744" };
+  const colors = { active: "bg-green-400 shadow-green-400/60", inactive: "bg-slate-700", warning: "bg-yellow-400", critical: "bg-red-500" };
   const c = colors[status] || colors.inactive;
   return (
-    <span style={{ display: "inline-block", width: 8, height: 8, borderRadius: "50%", background: c, boxShadow: status === "active" ? `0 0 6px ${c}` : "none" }} />
+    <span className={`inline-block w-2 h-2 rounded-full ${c} ${status === "active" ? "shadow-[0_0_6px]" : ""}`} />
   );
 }
 
 function LeadBadge({ status }) {
   const map = {
-    "New": { bg: "#1e3a5f", color: "#60a5fa" },
-    "Contacted": { bg: "#1e3a5f", color: "#38bdf8" },
-    "Appointment Booked": { bg: "#14532d", color: "#4ade80" },
-    "Showed": { bg: "#14532d", color: "#22c55e" },
-    "No-Show": { bg: "#450a0a", color: "#f87171" },
-    "Won": { bg: "#064e3b", color: "#34d399" },
-    "Lost": { bg: "#450a0a", color: "#ef4444" },
+    "New": "bg-slate-800 text-blue-400",
+    "Contacted": "bg-slate-800 text-sky-400",
+    "Appointment Booked": "bg-green-900 text-green-300",
+    "Showed": "bg-green-900 text-green-500",
+    "No-Show": "bg-red-950 text-red-400",
+    "Won": "bg-emerald-900 text-emerald-400",
+    "Lost": "bg-red-950 text-red-500",
   };
-  const s = map[status] || map["New"];
-  return <span style={{ padding: "3px 10px", borderRadius: 4, fontSize: 11, fontWeight: 600, background: s.bg, color: s.color, whiteSpace: "nowrap" }}>{status}</span>;
+  const c = map[status] || map["New"];
+  return <span className={`px-2 py-[3px] rounded text-[11px] font-semibold whitespace-nowrap ${c}`}>{status}</span>;
 }
 
 function ApptBadge({ status }) {
@@ -171,6 +171,42 @@ export default function NexusDashboard() {
   const [activeTab, setActiveTab] = useState("overview");
   const [time, setTime] = useState(new Date());
   const [animatedScore, setAnimatedScore] = useState(0);
+  const [showSnackbar, setShowSnackbar] = useState(false);
+  const [user, setUser] = useState(() => {
+    const stored = localStorage.getItem('demoUser');
+    return stored ? JSON.parse(stored) : null;
+  });
+  const [avatarMenuOpen, setAvatarMenuOpen] = useState(false);
+  const avatarRef = useRef(null);
+
+  // Close dropdown on outside click
+  useEffect(() => {
+    if (!avatarMenuOpen) return;
+    function handleClick(e) {
+      if (avatarRef.current && !avatarRef.current.contains(e.target)) {
+        setAvatarMenuOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClick);
+    return () => document.removeEventListener('mousedown', handleClick);
+  }, [avatarMenuOpen]);
+
+  function handleLogout() {
+    localStorage.removeItem('demoUser');
+    setUser(null);
+    setAvatarMenuOpen(false);
+    // Optionally redirect to login page
+    window.location.reload();
+  }
+
+  // Show snackbar if login was just successful
+  useEffect(() => {
+    if (localStorage.getItem('showDashboardSnackbar')) {
+      setShowSnackbar(true);
+      setTimeout(() => setShowSnackbar(false), 3000);
+      localStorage.removeItem('showDashboardSnackbar');
+    }
+  }, []);
 
   useEffect(() => {
     const t = setInterval(() => setTime(new Date()), 60000);
@@ -208,6 +244,13 @@ export default function NexusDashboard() {
       minHeight: "100vh",
       fontSize: 13,
     }}>
+      {/* Success Snackbar after login */}
+      {showSnackbar && (
+        <div className="fixed top-8 left-1/2 z-[9999] -translate-x-1/2 flex items-center gap-3 px-8 py-5 rounded-2xl shadow-2xl border-4 border-cyan-400 bg-slate-900/95 animate-fade-in-up">
+          <svg className="w-7 h-7 text-cyan-400 animate-bounce" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2.5" fill="#22d3ee" /><path stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" d="M9.5 12l2 2 3-4" /></svg>
+          <span className="text-cyan-100 font-extrabold text-lg tracking-wide drop-shadow">Welcome! Login successful.</span>
+        </div>
+      )}
       <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
 
       {/* NAV */}
@@ -225,7 +268,10 @@ export default function NexusDashboard() {
             background: "linear-gradient(135deg, #7c3aed, #2563eb)",
             display: "flex", alignItems: "center", justifyContent: "center",
             fontSize: 16, fontWeight: 800, color: "#fff",
-          }}>N</div>
+            overflow: "hidden"
+          }}>
+            <img src="/assets/logo.png" alt="Logo" style={{ width: 32, height: 32, objectFit: "contain", display: "block" }} />
+          </div>
           <div>
             <div style={{ fontSize: 14, fontWeight: 700, color: "#fff", letterSpacing: 2 }}>NEXUS</div>
             <div style={{ fontSize: 9, color: "#475569", letterSpacing: 3, textTransform: "uppercase" }}>Catalyst AI Command Center</div>
@@ -247,15 +293,130 @@ export default function NexusDashboard() {
 
         <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
           <div style={{ textAlign: "right" }}>
-            <div style={{ fontSize: 11, color: "#94a3b8" }}>Demo Dental Practice</div>
+            <div style={{ fontSize: 11, color: "#94a3b8" }}>
+              {user && user.full_name ? user.full_name : "User"}
+            </div>
             <div style={{ fontSize: 10, color: "#475569" }}>{time.toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</div>
           </div>
-          <div style={{
-            width: 32, height: 32, borderRadius: "50%",
-            background: "linear-gradient(135deg, #059669, #0d9488)",
-            display: "flex", alignItems: "center", justifyContent: "center",
-            fontSize: 12, fontWeight: 700, color: "#fff",
-          }}>MA</div>
+          <div ref={avatarRef} style={{ position: "relative" }}>
+            <div
+              style={{
+                width: 32, height: 32, borderRadius: "50%",
+                background: "linear-gradient(135deg, #059669, #0d9488)",
+                display: "flex", alignItems: "center", justifyContent: "center",
+                overflow: "hidden", cursor: "pointer",
+                border: avatarMenuOpen ? "2px solid #22d3ee" : "none",
+                boxShadow: avatarMenuOpen ? "0 0 0 2px #0e7490" : undefined,
+                transition: "border 0.2s, box-shadow 0.2s"
+              }}
+              onClick={() => setAvatarMenuOpen(v => !v)}
+              title={user && user.full_name ? user.full_name : "User"}
+            >
+              <img
+                src={user && user.avatar_url ? user.avatar_url : "/assets/default_avatar.png"}
+                alt="User Avatar"
+                style={{ width: 32, height: 32, objectFit: "cover", borderRadius: "50%" }}
+              />
+            </div>
+            {avatarMenuOpen && (
+              <div
+                style={{
+                  position: "absolute",
+                  right: 0,
+                  top: 40,
+                  minWidth: 180,
+                  background: "#0f172a",
+                  border: "1px solid #334155",
+                  borderRadius: 10,
+                  boxShadow: "0 8px 32px 0 rgba(0,0,0,0.25)",
+                  zIndex: 1000,
+                  padding: "8px 0"
+                }}
+              >
+                <button
+                  style={{
+                    width: "100%",
+                    background: "none",
+                    border: "none",
+                    color: "#e2e8f0",
+                    fontWeight: 600,
+                    fontSize: 14,
+                    padding: "10px 20px",
+                    textAlign: "left",
+                    cursor: "pointer",
+                    borderRadius: 6,
+                    transition: "background 0.15s",
+                  }}
+                  onMouseOver={e => e.currentTarget.style.background = "#1e293b"}
+                  onMouseOut={e => e.currentTarget.style.background = "transparent"}
+                  onClick={() => { setAvatarMenuOpen(false); /* TODO: open profile modal/page */ }}
+                >
+                  Profile
+                </button>
+                <button
+                  style={{
+                    width: "100%",
+                    background: "none",
+                    border: "none",
+                    color: "#e2e8f0",
+                    fontWeight: 600,
+                    fontSize: 14,
+                    padding: "10px 20px",
+                    textAlign: "left",
+                    cursor: "pointer",
+                    borderRadius: 6,
+                    transition: "background 0.15s",
+                  }}
+                  onMouseOver={e => e.currentTarget.style.background = "#1e293b"}
+                  onMouseOut={e => e.currentTarget.style.background = "transparent"}
+                  onClick={() => { setAvatarMenuOpen(false); /* TODO: open settings modal/page */ }}
+                >
+                  Settings
+                </button>
+                <button
+                  style={{
+                    width: "100%",
+                    background: "none",
+                    border: "none",
+                    color: "#38bdf8",
+                    fontWeight: 600,
+                    fontSize: 14,
+                    padding: "10px 20px",
+                    textAlign: "left",
+                    cursor: "pointer",
+                    borderRadius: 6,
+                    transition: "background 0.15s",
+                  }}
+                  onMouseOver={e => e.currentTarget.style.background = "#1e293b"}
+                  onMouseOut={e => e.currentTarget.style.background = "transparent"}
+                  onClick={() => { setAvatarMenuOpen(false); /* TODO: open theme switcher */ }}
+                >
+                  Theme
+                </button>
+                <div style={{ borderTop: "1px solid #334155", margin: "8px 0" }} />
+                <button
+                  onClick={handleLogout}
+                  style={{
+                    width: "100%",
+                    background: "none",
+                    border: "none",
+                    color: "#f87171",
+                    fontWeight: 700,
+                    fontSize: 14,
+                    padding: "10px 20px",
+                    textAlign: "left",
+                    cursor: "pointer",
+                    borderRadius: 6,
+                    transition: "background 0.15s",
+                  }}
+                  onMouseOver={e => e.currentTarget.style.background = "#1e293b"}
+                  onMouseOut={e => e.currentTarget.style.background = "transparent"}
+                >
+                  Log out
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </nav>
 

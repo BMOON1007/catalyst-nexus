@@ -5,6 +5,7 @@ export default function LoginPage({ onLogin }) {
   const [email, setEmail] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
+  const [showSnackbar, setShowSnackbar] = useState(false)
 
 
   if (!isSupabaseConfigured) {
@@ -19,27 +20,27 @@ export default function LoginPage({ onLogin }) {
   }
   
 
+  // Simple email existence check (no magic link)
   const handleLogin = async (e) => {
     e.preventDefault()
     setLoading(true)
     setError(null)
+    setShowSnackbar(false)
 
     try {
       const normalizedEmail = email.trim().toLowerCase()
-
       const { data, error } = await supabase
         .from('users')
         .select('*')
         .eq('email', normalizedEmail)
-        // .maybeSingle()
+        .maybeSingle()
 
-        console.log('Login query result:', { data, error })
       if (error) throw error
-
       if (!data) {
         throw new Error('Email not found in users table')
       }
-
+      // Set flag for dashboard snackbar
+      localStorage.setItem('showDashboardSnackbar', '1')
       onLogin(data)
     } catch (err) {
       setError(err.message)
@@ -50,6 +51,7 @@ export default function LoginPage({ onLogin }) {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-950 px-4 text-white">
+      {/* Snackbar removed: now handled in dashboard */}
       <div className="w-full max-w-md rounded-3xl border border-white/10 bg-white/5 p-8 shadow-2xl shadow-cyan-950/30 backdrop-blur">
         <p className="text-sm uppercase tracking-[0.35em] text-cyan-300">Nexus Dashboard</p>
         <h1 className="mt-4 text-3xl font-semibold">Login with email</h1>
@@ -73,7 +75,7 @@ export default function LoginPage({ onLogin }) {
             disabled={loading}
             className="mt-4 w-full rounded-full bg-cyan-400 px-4 py-3 font-medium text-slate-950 transition hover:bg-cyan-300 disabled:cursor-not-allowed disabled:bg-slate-500"
           >
-            {loading ? 'Checking email...' : 'Login'}
+            {loading ? 'Logging in...' : 'Login'}
           </button>
         </form>
       </div>
