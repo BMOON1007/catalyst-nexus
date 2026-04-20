@@ -26,7 +26,6 @@ export default function LoginPage({ onLogin }) {
 
     try {
       const normalizedEmail = email.trim().toLowerCase()
-      console.log('Attempting login with email:', normalizedEmail)
 
       const { data, error } = await supabase
         .from('users')
