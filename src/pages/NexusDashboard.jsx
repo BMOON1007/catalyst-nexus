@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import EditProfile from "./EditProfile";
 import { LineChart, Line, AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, BarChart, Bar } from "recharts";
 
 const LAYERS = [
@@ -133,39 +134,7 @@ function Stars({ rating }) {
   return <span style={{ color: "#fbbf24", fontSize: 13, letterSpacing: 1 }}>{"★".repeat(rating)}{"☆".repeat(5 - rating)}</span>;
 }
 
-const card = {
-  background: "#0d1321",
-  border: "1px solid rgba(255,255,255,0.06)",
-  borderRadius: 12,
-  padding: 20,
-};
-
-const sectionTitle = {
-  fontSize: 11,
-  fontWeight: 700,
-  letterSpacing: 4,
-  textTransform: "uppercase",
-  color: "#475569",
-  marginBottom: 16,
-};
-
-const tableHead = {
-  fontSize: 10,
-  fontWeight: 700,
-  letterSpacing: 1.5,
-  textTransform: "uppercase",
-  color: "#475569",
-  padding: "10px 12px",
-  borderBottom: "1px solid rgba(255,255,255,0.06)",
-  textAlign: "left",
-};
-
-const tableCell = {
-  padding: "10px 12px",
-  fontSize: 13,
-  color: "#cbd5e1",
-  borderBottom: "1px solid rgba(255,255,255,0.03)",
-};
+// Style constants are now defined inside the component (theme-aware)
 
 export default function NexusDashboard() {
   const [activeTab, setActiveTab] = useState("overview");
@@ -178,6 +147,93 @@ export default function NexusDashboard() {
   });
   const [avatarMenuOpen, setAvatarMenuOpen] = useState(false);
   const avatarRef = useRef(null);
+  const [showEditProfile, setShowEditProfile] = useState(false);
+  const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'dark');
+
+  useEffect(() => {
+    if (theme === 'light') {
+      document.body.style.background = '#f8fafc';
+      document.body.style.color = '#0f172a';
+    } else {
+      document.body.style.background = '#080c14';
+      document.body.style.color = '#e2e8f0';
+    }
+    localStorage.setItem('theme', theme);
+  }, [theme]);
+
+  function toggleTheme() {
+    setTheme(t => t === 'dark' ? 'light' : 'dark');
+  }
+
+  const isLight = theme === 'light';
+  const T = {
+    bg: isLight ? '#f1f5f9' : '#080c14',
+    text: isLight ? '#0f172a' : '#e2e8f0',
+    textMuted: isLight ? '#475569' : '#94a3b8',
+    textFaint: isLight ? '#94a3b8' : '#475569',
+    cardBg: isLight ? '#ffffff' : '#0d1321',
+    cardBorder: isLight ? '1px solid #e2e8f0' : '1px solid rgba(255,255,255,0.06)',
+    navBg: isLight ? 'rgba(248,250,252,0.97)' : 'rgba(8,12,20,0.95)',
+    navBorder: isLight ? '1px solid #e2e8f0' : '1px solid rgba(255,255,255,0.06)',
+    navTitle: isLight ? '#1e293b' : '#fff',
+    rowHover: isLight ? 'rgba(0,0,0,0.04)' : 'rgba(255,255,255,0.02)',
+    tableBorder: isLight ? '1px solid #e2e8f0' : '1px solid rgba(255,255,255,0.06)',
+    tableCellBorder: isLight ? '1px solid #f1f5f9' : '1px solid rgba(255,255,255,0.03)',
+    tableCellText: isLight ? '#334155' : '#cbd5e1',
+    dropdownBg: isLight ? '#ffffff' : '#0f172a',
+    dropdownBorder: isLight ? '#e2e8f0' : '#334155',
+    dropdownHover: isLight ? '#f1f5f9' : '#1e293b',
+    dropdownText: isLight ? '#1e293b' : '#e2e8f0',
+    titleColor: isLight ? '#0f172a' : '#fff',
+    subCardBg: isLight ? '#f8fafc' : '#0a0f1a',
+    reviewBg: isLight ? 'rgba(0,0,0,0.02)' : 'rgba(255,255,255,0.02)',
+    reviewBorder: isLight ? '1px solid #e2e8f0' : '1px solid rgba(255,255,255,0.04)',
+    reviewBorderBad: isLight ? '1px solid rgba(248,113,113,0.4)' : '1px solid rgba(248,113,113,0.2)',
+    layerBgActive: isLight ? 'rgba(0,0,0,0.02)' : 'rgba(255,255,255,0.03)',
+    layerBgInactive: isLight ? 'rgba(0,0,0,0.01)' : 'rgba(255,255,255,0.01)',
+    layerBorderInactive: isLight ? 'rgba(0,0,0,0.06)' : 'rgba(255,255,255,0.04)',
+    layerBorderTopInactive: isLight ? '#e2e8f0' : '#1e293b',
+    progressBg: isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.06)',
+    footerBorder: isLight ? '1px solid #e2e8f0' : '1px solid rgba(255,255,255,0.04)',
+    footerText: isLight ? '#94a3b8' : '#334155',
+    tooltipBg: isLight ? '#ffffff' : '#0d1321',
+    tooltipBorder: isLight ? '1px solid #e2e8f0' : '1px solid rgba(255,255,255,0.1)',
+    tooltipColor: isLight ? '#0f172a' : '#e2e8f0',
+    viewAllBtn: isLight ? '1px solid #e2e8f0' : '1px solid rgba(255,255,255,0.1)',
+    inactiveNumColor: isLight ? '#94a3b8' : '#334155',
+    divider: isLight ? '#e2e8f0' : '#334155',
+  };
+  const card = {
+    background: T.cardBg,
+    border: T.cardBorder,
+    borderRadius: 12,
+    padding: 20,
+  };
+  const sectionTitle = {
+    fontSize: 11,
+    fontWeight: 700,
+    letterSpacing: 4,
+    textTransform: 'uppercase',
+    color: T.textFaint,
+    marginBottom: 16,
+  };
+  const tableHead = {
+    fontSize: 10,
+    fontWeight: 700,
+    letterSpacing: 1.5,
+    textTransform: 'uppercase',
+    color: T.textFaint,
+    padding: '10px 12px',
+    borderBottom: T.tableBorder,
+    textAlign: 'left',
+    background: T.cardBg,
+  };
+  const tableCell = {
+    padding: '10px 12px',
+    fontSize: 13,
+    color: T.tableCellText,
+    borderBottom: T.tableCellBorder,
+  };
 
   // Close dropdown on outside click
   useEffect(() => {
@@ -197,6 +253,23 @@ export default function NexusDashboard() {
     setAvatarMenuOpen(false);
     // Optionally redirect to login page
     window.location.reload();
+  }
+
+  function handleProfileClick() {
+    setAvatarMenuOpen(false);
+    setShowEditProfile(true);
+  }
+
+  function handleProfileSave(updated) {
+    // updated already contains the final avatar_url from Supabase (handled in EditProfile)
+    const newUser = { ...user, ...updated };
+    setUser(newUser);
+    localStorage.setItem('demoUser', JSON.stringify(newUser));
+    setShowEditProfile(false);
+  }
+
+  function handleProfileCancel() {
+    setShowEditProfile(false);
   }
 
   // Show snackbar if login was just successful
@@ -236,15 +309,48 @@ export default function NexusDashboard() {
     { id: "layers", label: "All Layers" },
   ];
 
+
+    // Modal overlay for EditProfile
+    const modal = showEditProfile ? (
+      <div style={{
+        position: "fixed",
+        top: 0,
+        left: 0,
+        width: "100vw",
+        height: "100vh",
+        background: "rgba(122, 122, 122, 0.75)",
+        zIndex: 2000,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        backdropFilter: "blur(2px)"
+      }}>
+        <div style={{ position: "relative", zIndex: 2100, minWidth: 380 }}>
+          <EditProfile
+            user={user}
+            onSave={handleProfileSave}
+            onCancel={handleProfileCancel}
+          />
+        </div>
+        {/* Click outside to close */}
+        <div
+          style={{ position: "fixed", top: 0, left: 0, width: "100vw", height: "100vh", zIndex: 2001 }}
+          onClick={handleProfileCancel}
+        />
+      </div>
+    ) : null;
+
   return (
     <div style={{
       fontFamily: "'JetBrains Mono', 'SF Mono', 'Fira Code', monospace",
-      background: "#080c14",
-      color: "#e2e8f0",
+      background: T.bg,
+      color: T.text,
       minHeight: "100vh",
       fontSize: 13,
+      position: "relative"
     }}>
       {/* Success Snackbar after login */}
+      {modal}
       {showSnackbar && (
         <div className="fixed top-8 left-1/2 z-[9999] -translate-x-1/2 flex items-center gap-3 px-8 py-5 rounded-2xl shadow-2xl border-4 border-cyan-400 bg-slate-900/95 animate-fade-in-up">
           <svg className="w-7 h-7 text-cyan-400 animate-bounce" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2.5" fill="#22d3ee" /><path stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" d="M9.5 12l2 2 3-4" /></svg>
@@ -257,8 +363,8 @@ export default function NexusDashboard() {
       <nav style={{
         display: "flex", alignItems: "center", justifyContent: "space-between",
         padding: "12px 24px",
-        borderBottom: "1px solid rgba(255,255,255,0.06)",
-        background: "rgba(8,12,20,0.95)",
+        borderBottom: T.navBorder,
+        background: T.navBg,
         backdropFilter: "blur(20px)",
         position: "sticky", top: 0, zIndex: 100,
       }}>
@@ -273,8 +379,8 @@ export default function NexusDashboard() {
             <img src="/assets/logo.png" alt="Logo" style={{ width: 32, height: 32, objectFit: "contain", display: "block" }} />
           </div>
           <div>
-            <div style={{ fontSize: 14, fontWeight: 700, color: "#fff", letterSpacing: 2 }}>NEXUS</div>
-            <div style={{ fontSize: 9, color: "#475569", letterSpacing: 3, textTransform: "uppercase" }}>Catalyst AI Command Center</div>
+            <div style={{ fontSize: 14, fontWeight: 700, color: T.navTitle, letterSpacing: 2 }}>NEXUS</div>
+            <div style={{ fontSize: 9, color: T.textFaint, letterSpacing: 3, textTransform: "uppercase" }}>Catalyst AI Command Center</div>
           </div>
         </div>
 
@@ -293,10 +399,10 @@ export default function NexusDashboard() {
 
         <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
           <div style={{ textAlign: "right" }}>
-            <div style={{ fontSize: 11, color: "#94a3b8" }}>
+            <div style={{ fontSize: 11, color: T.textMuted }}>
               {user && user.full_name ? user.full_name : "User"}
             </div>
-            <div style={{ fontSize: 10, color: "#475569" }}>{time.toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</div>
+            <div style={{ fontSize: 10, color: T.textFaint }}>{time.toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</div>
           </div>
           <div ref={avatarRef} style={{ position: "relative" }}>
             <div
@@ -325,8 +431,8 @@ export default function NexusDashboard() {
                   right: 0,
                   top: 40,
                   minWidth: 180,
-                  background: "#0f172a",
-                  border: "1px solid #334155",
+                  background: T.dropdownBg,
+                  border: `1px solid ${T.dropdownBorder}`,
                   borderRadius: 10,
                   boxShadow: "0 8px 32px 0 rgba(0,0,0,0.25)",
                   zIndex: 1000,
@@ -338,7 +444,7 @@ export default function NexusDashboard() {
                     width: "100%",
                     background: "none",
                     border: "none",
-                    color: "#e2e8f0",
+                    color: T.dropdownText,
                     fontWeight: 600,
                     fontSize: 14,
                     padding: "10px 20px",
@@ -347,9 +453,9 @@ export default function NexusDashboard() {
                     borderRadius: 6,
                     transition: "background 0.15s",
                   }}
-                  onMouseOver={e => e.currentTarget.style.background = "#1e293b"}
+                  onMouseOver={e => e.currentTarget.style.background = T.dropdownHover}
                   onMouseOut={e => e.currentTarget.style.background = "transparent"}
-                  onClick={() => { setAvatarMenuOpen(false); /* TODO: open profile modal/page */ }}
+                  onClick={handleProfileClick}
                 >
                   Profile
                 </button>
@@ -358,7 +464,7 @@ export default function NexusDashboard() {
                     width: "100%",
                     background: "none",
                     border: "none",
-                    color: "#e2e8f0",
+                    color: T.dropdownText,
                     fontWeight: 600,
                     fontSize: 14,
                     padding: "10px 20px",
@@ -367,33 +473,60 @@ export default function NexusDashboard() {
                     borderRadius: 6,
                     transition: "background 0.15s",
                   }}
-                  onMouseOver={e => e.currentTarget.style.background = "#1e293b"}
+                  onMouseOver={e => e.currentTarget.style.background = T.dropdownHover}
                   onMouseOut={e => e.currentTarget.style.background = "transparent"}
                   onClick={() => { setAvatarMenuOpen(false); /* TODO: open settings modal/page */ }}
                 >
                   Settings
                 </button>
-                <button
-                  style={{
-                    width: "100%",
-                    background: "none",
-                    border: "none",
-                    color: "#38bdf8",
-                    fontWeight: 600,
-                    fontSize: 14,
-                    padding: "10px 20px",
-                    textAlign: "left",
-                    cursor: "pointer",
-                    borderRadius: 6,
-                    transition: "background 0.15s",
-                  }}
-                  onMouseOver={e => e.currentTarget.style.background = "#1e293b"}
-                  onMouseOut={e => e.currentTarget.style.background = "transparent"}
-                  onClick={() => { setAvatarMenuOpen(false); /* TODO: open theme switcher */ }}
-                >
-                  Theme
-                </button>
-                <div style={{ borderTop: "1px solid #334155", margin: "8px 0" }} />
+                <div style={{ display: 'flex', alignItems: 'center', width: '100%' }}>
+                  <span
+                    style={{
+                      flex: 1,
+                      color: '#38bdf8',
+                      fontWeight: 600,
+                      fontSize: 14,
+                      padding: '10px 20px',
+                      textAlign: 'left',
+                      borderRadius: 6,
+                      userSelect: 'none',
+                    }}
+                  >
+                    Theme
+                  </span>
+                  {/* Theme Switch */}
+                  <label style={{ display: 'flex', alignItems: 'center', marginRight: 16, marginLeft: 4, cursor: 'pointer', userSelect: 'none' }}>
+                    <input
+                      type="checkbox"
+                      checked={theme === 'dark'}
+                      onChange={toggleTheme}
+                      style={{ display: 'none' }}
+                    />
+                    <span style={{
+                      width: 36,
+                      height: 20,
+                      borderRadius: 12,
+                      background: theme === 'dark' ? '#334155' : '#cbd5e1',
+                      position: 'relative',
+                      display: 'inline-block',
+                      transition: 'background 0.2s',
+                    }}>
+                      <span style={{
+                        position: 'absolute',
+                        left: theme === 'dark' ? 18 : 2,
+                        top: 2,
+                        width: 16,
+                        height: 16,
+                        borderRadius: '50%',
+                        background: theme === 'dark' ? '#38bdf8' : '#fbbf24',
+                        boxShadow: '0 1px 4px #0002',
+                        transition: 'left 0.2s, background 0.2s',
+                        display: 'block',
+                      }} />
+                    </span>
+                  </label>
+                </div>
+                <div style={{ borderTop: `1px solid ${T.divider}`, margin: "8px 0" }} />
                 <button
                   onClick={handleLogout}
                   style={{
@@ -409,7 +542,7 @@ export default function NexusDashboard() {
                     borderRadius: 6,
                     transition: "background 0.15s",
                   }}
-                  onMouseOver={e => e.currentTarget.style.background = "#1e293b"}
+                  onMouseOver={e => e.currentTarget.style.background = T.dropdownHover}
                   onMouseOut={e => e.currentTarget.style.background = "transparent"}
                 >
                   Log out
@@ -432,16 +565,16 @@ export default function NexusDashboard() {
                 <HealthGauge score={animatedScore} />
                 <div style={{ display: "flex", gap: 24, marginTop: 16 }}>
                   <div style={{ textAlign: "center" }}>
-                    <div style={{ fontSize: 18, fontWeight: 700, color: "#fff" }}>5</div>
-                    <div style={{ fontSize: 9, color: "#475569", letterSpacing: 2 }}>ACTIVE</div>
+                    <div style={{ fontSize: 18, fontWeight: 700, color: T.titleColor }}>5</div>
+                    <div style={{ fontSize: 9, color: T.textFaint, letterSpacing: 2 }}>ACTIVE</div>
                   </div>
                   <div style={{ textAlign: "center" }}>
-                    <div style={{ fontSize: 18, fontWeight: 700, color: "#334155" }}>8</div>
-                    <div style={{ fontSize: 9, color: "#475569", letterSpacing: 2 }}>INACTIVE</div>
+                    <div style={{ fontSize: 18, fontWeight: 700, color: T.inactiveNumColor }}>8</div>
+                    <div style={{ fontSize: 9, color: T.textFaint, letterSpacing: 2 }}>INACTIVE</div>
                   </div>
                   <div style={{ textAlign: "center" }}>
                     <div style={{ fontSize: 18, fontWeight: 700, color: "#00e676" }}>{successRate}%</div>
-                    <div style={{ fontSize: 9, color: "#475569", letterSpacing: 2 }}>UPTIME</div>
+                    <div style={{ fontSize: 9, color: T.textFaint, letterSpacing: 2 }}>UPTIME</div>
                   </div>
                 </div>
               </div>
@@ -456,10 +589,10 @@ export default function NexusDashboard() {
                 ].map((k, i) => (
                   <div key={i} style={{ ...card, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                      <span style={{ fontSize: 9, color: "#475569", letterSpacing: 2, textTransform: "uppercase" }}>{k.label}</span>
+                      <span style={{ fontSize: 9, color: T.textFaint, letterSpacing: 2, textTransform: "uppercase" }}>{k.label}</span>
                       <span style={{ fontSize: 16, opacity: 0.3 }}>{k.icon}</span>
                     </div>
-                    <div style={{ fontSize: 28, fontWeight: 800, color: "#fff", marginTop: 8 }}>{k.value}</div>
+                    <div style={{ fontSize: 28, fontWeight: 800, color: T.titleColor, marginTop: 8 }}>{k.value}</div>
                     <div style={{ fontSize: 11, color: k.color, fontWeight: 600, marginTop: 4 }}>{k.change}</div>
                   </div>
                 ))}
@@ -478,7 +611,7 @@ export default function NexusDashboard() {
                     </defs>
                     <XAxis dataKey="day" tick={{ fontSize: 10, fill: "#475569" }} axisLine={false} tickLine={false} />
                     <YAxis domain={[70, 100]} hide />
-                    <Tooltip contentStyle={{ background: "#0d1321", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, fontSize: 12, color: "#e2e8f0" }} />
+                    <Tooltip contentStyle={{ background: T.tooltipBg, border: T.tooltipBorder, borderRadius: 8, fontSize: 12, color: T.tooltipColor }} />
                     <Area type="monotone" dataKey="score" stroke="#00e676" fill="url(#healthGrad)" strokeWidth={2} dot={false} />
                   </AreaChart>
                 </ResponsiveContainer>
@@ -496,14 +629,14 @@ export default function NexusDashboard() {
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                       <span style={{ fontSize: 16, color: l.color }}>{l.icon}</span>
-                      <span style={{ fontSize: 12, fontWeight: 700, color: "#fff", letterSpacing: 1 }}>{l.name}</span>
+                      <span style={{ fontSize: 12, fontWeight: 700, color: T.titleColor, letterSpacing: 1 }}>{l.name}</span>
                     </div>
                     <StatusDot status={l.status} />
                   </div>
-                  <div style={{ fontSize: 10, color: "#475569", marginBottom: 8 }}>{l.type}</div>
+                  <div style={{ fontSize: 10, color: T.textFaint, marginBottom: 8 }}>{l.type}</div>
                   <div style={{ fontSize: 13, color: l.color, fontWeight: 600 }}>{l.metric}</div>
                   <div style={{
-                    marginTop: 8, height: 4, borderRadius: 2, background: "rgba(255,255,255,0.06)",
+                    marginTop: 8, height: 4, borderRadius: 2, background: T.progressBg,
                     overflow: "hidden",
                   }}>
                     <div style={{
@@ -522,7 +655,7 @@ export default function NexusDashboard() {
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
                   <div style={sectionTitle}>Recent Leads</div>
                   <button onClick={() => setActiveTab("leads")} style={{
-                    background: "none", border: "1px solid rgba(255,255,255,0.1)", color: "#64748b",
+                    background: "none", border: T.viewAllBtn, color: T.textMuted,
                     padding: "4px 10px", borderRadius: 4, fontSize: 10, cursor: "pointer", fontFamily: "inherit",
                   }}>View All</button>
                 </div>
@@ -538,12 +671,12 @@ export default function NexusDashboard() {
                   <tbody>
                     {LEADS.slice(0, 5).map(l => (
                       <tr key={l.id} style={{ transition: "background 0.2s" }}
-                        onMouseEnter={e => e.currentTarget.style.background = "rgba(255,255,255,0.02)"}
+                        onMouseEnter={e => e.currentTarget.style.background = T.rowHover}
                         onMouseLeave={e => e.currentTarget.style.background = "transparent"}>
-                        <td style={{ ...tableCell, color: "#fff", fontWeight: 600 }}>{l.name}</td>
+                        <td style={{ ...tableCell, color: T.titleColor, fontWeight: 600 }}>{l.name}</td>
                         <td style={tableCell}>{l.source}</td>
                         <td style={tableCell}><LeadBadge status={l.status} /></td>
-                        <td style={{ ...tableCell, color: "#475569", fontSize: 11 }}>{l.time}</td>
+                        <td style={{ ...tableCell, color: T.textFaint, fontSize: 11 }}>{l.time}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -555,7 +688,7 @@ export default function NexusDashboard() {
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
                   <div style={sectionTitle}>Today's Schedule</div>
                   <button onClick={() => setActiveTab("schedule")} style={{
-                    background: "none", border: "1px solid rgba(255,255,255,0.1)", color: "#64748b",
+                    background: "none", border: T.viewAllBtn, color: T.textMuted,
                     padding: "4px 10px", borderRadius: 4, fontSize: 10, cursor: "pointer", fontFamily: "inherit",
                   }}>View All</button>
                 </div>
@@ -571,10 +704,10 @@ export default function NexusDashboard() {
                   <tbody>
                     {APPOINTMENTS.slice(0, 5).map(a => (
                       <tr key={a.id}
-                        onMouseEnter={e => e.currentTarget.style.background = "rgba(255,255,255,0.02)"}
+                        onMouseEnter={e => e.currentTarget.style.background = T.rowHover}
                         onMouseLeave={e => e.currentTarget.style.background = "transparent"}>
-                        <td style={{ ...tableCell, fontWeight: 600, color: "#94a3b8" }}>{a.time}</td>
-                        <td style={{ ...tableCell, color: "#fff" }}>{a.patient}</td>
+                        <td style={{ ...tableCell, fontWeight: 600, color: T.textMuted }}>{a.time}</td>
+                        <td style={{ ...tableCell, color: T.titleColor }}>{a.patient}</td>
                         <td style={tableCell}>{a.type}</td>
                         <td style={tableCell}><ApptBadge status={a.status} /></td>
                       </tr>
@@ -595,11 +728,11 @@ export default function NexusDashboard() {
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginRight: 16 }}>
                   <div style={{ textAlign: "center" }}>
                     <div style={{ fontSize: 20, fontWeight: 800, color: "#60a5fa" }}>142</div>
-                    <div style={{ fontSize: 9, color: "#475569", letterSpacing: 1 }}>THIS WEEK</div>
+                    <div style={{ fontSize: 9, color: T.textFaint, letterSpacing: 1 }}>THIS WEEK</div>
                   </div>
                   <div style={{ textAlign: "center" }}>
                     <div style={{ fontSize: 20, fontWeight: 800, color: "#4ade80" }}>84%</div>
-                    <div style={{ fontSize: 9, color: "#475569", letterSpacing: 1 }}>CAPTURE RATE</div>
+                    <div style={{ fontSize: 9, color: T.textFaint, letterSpacing: 1 }}>CAPTURE RATE</div>
                   </div>
                 </div>
               </div>
@@ -619,41 +752,41 @@ export default function NexusDashboard() {
                 <tbody>
                   {LEADS.map(l => (
                     <tr key={l.id}
-                      onMouseEnter={e => e.currentTarget.style.background = "rgba(255,255,255,0.02)"}
+                      onMouseEnter={e => e.currentTarget.style.background = T.rowHover}
                       onMouseLeave={e => e.currentTarget.style.background = "transparent"}>
-                      <td style={{ ...tableCell, color: "#fff", fontWeight: 600 }}>{l.name}</td>
-                      <td style={{ ...tableCell, fontSize: 12, color: "#94a3b8" }}>{l.phone}</td>
+                      <td style={{ ...tableCell, color: T.titleColor, fontWeight: 600 }}>{l.name}</td>
+                      <td style={{ ...tableCell, fontSize: 12, color: T.textMuted }}>{l.phone}</td>
                       <td style={tableCell}>{l.source}</td>
                       <td style={tableCell}>
                         <span style={{ color: l.score >= 80 ? "#4ade80" : l.score >= 60 ? "#fbbf24" : "#f87171", fontWeight: 700 }}>{l.score}</span>
                       </td>
                       <td style={tableCell}><LeadBadge status={l.status} /></td>
-                      <td style={{ ...tableCell, color: "#475569", fontSize: 11 }}>{l.time}</td>
+                      <td style={{ ...tableCell, color: T.textFaint, fontSize: 11 }}>{l.time}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
               <div>
-                <div style={{ ...card, background: "#0a0f1a", marginBottom: 12 }}>
+                <div style={{ ...card, background: T.subCardBg, marginBottom: 12 }}>
                   <div style={{ ...sectionTitle, fontSize: 10 }}>Lead Trend (7 Days)</div>
                   <ResponsiveContainer width="100%" height={140}>
                     <BarChart data={leadTrend}>
-                      <XAxis dataKey="day" tick={{ fontSize: 10, fill: "#475569" }} axisLine={false} tickLine={false} />
+                      <XAxis dataKey="day" tick={{ fontSize: 10, fill: T.textFaint }} axisLine={false} tickLine={false} />
                       <YAxis hide />
-                      <Tooltip contentStyle={{ background: "#0d1321", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, fontSize: 12 }} />
+                      <Tooltip contentStyle={{ background: T.tooltipBg, border: T.tooltipBorder, borderRadius: 8, fontSize: 12, color: T.tooltipColor }} />
                       <Bar dataKey="leads" fill="#2563eb" radius={[4, 4, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
-                <div style={{ ...card, background: "#0a0f1a" }}>
+                <div style={{ ...card, background: T.subCardBg }}>
                   <div style={{ ...sectionTitle, fontSize: 10 }}>By Source</div>
                   {[{ src: "Phone", pct: 48, color: "#2563eb" }, { src: "Web Chat", pct: 28, color: "#7c3aed" }, { src: "Form", pct: 16, color: "#0891b2" }, { src: "SMS", pct: 8, color: "#059669" }].map(s => (
                     <div key={s.src} style={{ marginBottom: 8 }}>
                       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, marginBottom: 3 }}>
-                        <span style={{ color: "#94a3b8" }}>{s.src}</span>
+                        <span style={{ color: T.textMuted }}>{s.src}</span>
                         <span style={{ color: s.color, fontWeight: 600 }}>{s.pct}%</span>
                       </div>
-                      <div style={{ height: 4, borderRadius: 2, background: "rgba(255,255,255,0.06)" }}>
+                      <div style={{ height: 4, borderRadius: 2, background: T.progressBg }}>
                         <div style={{ height: "100%", borderRadius: 2, background: s.color, width: `${s.pct}%` }} />
                       </div>
                     </div>
@@ -673,7 +806,7 @@ export default function NexusDashboard() {
                 {[{ label: "Utilization", val: "82%", color: "#4ade80" }, { label: "No-Show Risk", val: "1", color: "#fbbf24" }, { label: "Open Slots", val: "3", color: "#60a5fa" }].map(s => (
                   <div key={s.label} style={{ textAlign: "center" }}>
                     <div style={{ fontSize: 20, fontWeight: 800, color: s.color }}>{s.val}</div>
-                    <div style={{ fontSize: 9, color: "#475569", letterSpacing: 1 }}>{s.label.toUpperCase()}</div>
+                    <div style={{ fontSize: 9, color: T.textFaint, letterSpacing: 1 }}>{s.label.toUpperCase()}</div>
                   </div>
                 ))}
               </div>
@@ -692,13 +825,13 @@ export default function NexusDashboard() {
               <tbody>
                 {APPOINTMENTS.map(a => (
                   <tr key={a.id}
-                    onMouseEnter={e => e.currentTarget.style.background = "rgba(255,255,255,0.02)"}
+                    onMouseEnter={e => e.currentTarget.style.background = T.rowHover}
                     onMouseLeave={e => e.currentTarget.style.background = "transparent"}>
-                    <td style={{ ...tableCell, fontWeight: 700, color: "#fff", fontSize: 14 }}>{a.time}</td>
-                    <td style={{ ...tableCell, color: "#e2e8f0", fontWeight: 600 }}>{a.patient}</td>
-                    <td style={{ ...tableCell, color: "#94a3b8" }}>{a.provider}</td>
+                    <td style={{ ...tableCell, fontWeight: 700, color: T.titleColor, fontSize: 14 }}>{a.time}</td>
+                    <td style={{ ...tableCell, color: T.text, fontWeight: 600 }}>{a.patient}</td>
+                    <td style={{ ...tableCell, color: T.textMuted }}>{a.provider}</td>
                     <td style={tableCell}>{a.type}</td>
-                    <td style={{ ...tableCell, color: "#64748b" }}>{a.room}</td>
+                    <td style={{ ...tableCell, color: T.textFaint }}>{a.room}</td>
                     <td style={tableCell}><ApptBadge status={a.status} /></td>
                   </tr>
                 ))}
@@ -716,7 +849,7 @@ export default function NexusDashboard() {
                 {[{ label: "Average", val: "4.8★", color: "#fbbf24" }, { label: "Response Rate", val: "94%", color: "#4ade80" }, { label: "This Month", val: "23", color: "#a78bfa" }].map(s => (
                   <div key={s.label} style={{ textAlign: "center" }}>
                     <div style={{ fontSize: 20, fontWeight: 800, color: s.color }}>{s.val}</div>
-                    <div style={{ fontSize: 9, color: "#475569", letterSpacing: 1 }}>{s.label.toUpperCase()}</div>
+                    <div style={{ fontSize: 9, color: T.textFaint, letterSpacing: 1 }}>{s.label.toUpperCase()}</div>
                   </div>
                 ))}
               </div>
@@ -725,14 +858,14 @@ export default function NexusDashboard() {
               {REVIEWS.map(r => (
                 <div key={r.id} style={{
                   padding: 16, borderRadius: 8,
-                  background: "rgba(255,255,255,0.02)",
-                  border: r.rating <= 2 ? "1px solid rgba(248,113,113,0.2)" : "1px solid rgba(255,255,255,0.04)",
+                  background: T.reviewBg,
+                  border: r.rating <= 2 ? T.reviewBorderBad : T.reviewBorder,
                 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                      <span style={{ fontWeight: 700, color: "#fff" }}>{r.name}</span>
+                      <span style={{ fontWeight: 700, color: T.titleColor }}>{r.name}</span>
                       <Stars rating={r.rating} />
-                      <span style={{ fontSize: 10, color: "#475569", padding: "2px 8px", background: "rgba(255,255,255,0.04)", borderRadius: 4 }}>{r.platform}</span>
+                      <span style={{ fontSize: 10, color: T.textFaint, padding: "2px 8px", background: T.progressBg, borderRadius: 4 }}>{r.platform}</span>
                     </div>
                     <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                       {r.responded ? (
@@ -740,10 +873,10 @@ export default function NexusDashboard() {
                       ) : (
                         <span style={{ fontSize: 10, color: "#fbbf24", fontWeight: 600 }}>⏳ Pending</span>
                       )}
-                      <span style={{ fontSize: 10, color: "#475569" }}>{r.time}</span>
+                      <span style={{ fontSize: 10, color: T.textFaint }}>{r.time}</span>
                     </div>
                   </div>
-                  <p style={{ fontSize: 13, color: "#94a3b8", lineHeight: 1.6, margin: 0 }}>{r.text}</p>
+                  <p style={{ fontSize: 13, color: T.textMuted, lineHeight: 1.6, margin: 0 }}>{r.text}</p>
                 </div>
               ))}
             </div>
@@ -759,7 +892,7 @@ export default function NexusDashboard() {
                 {[{ label: "Total Runs", val: "1,847", color: "#a78bfa" }, { label: "Success Rate", val: `${successRate}%`, color: "#4ade80" }, { label: "Failed", val: "1", color: "#f87171" }].map(s => (
                   <div key={s.label} style={{ textAlign: "center" }}>
                     <div style={{ fontSize: 20, fontWeight: 800, color: s.color }}>{s.val}</div>
-                    <div style={{ fontSize: 9, color: "#475569", letterSpacing: 1 }}>{s.label.toUpperCase()}</div>
+                    <div style={{ fontSize: 9, color: T.textFaint, letterSpacing: 1 }}>{s.label.toUpperCase()}</div>
                   </div>
                 ))}
               </div>
@@ -777,10 +910,10 @@ export default function NexusDashboard() {
               <tbody>
                 {AUTOMATIONS.map(a => (
                   <tr key={a.id}
-                    onMouseEnter={e => e.currentTarget.style.background = "rgba(255,255,255,0.02)"}
+                    onMouseEnter={e => e.currentTarget.style.background = T.rowHover}
                     onMouseLeave={e => e.currentTarget.style.background = "transparent"}>
-                    <td style={{ ...tableCell, color: "#fff", fontWeight: 600 }}>{a.name}</td>
-                    <td style={{ ...tableCell, color: "#94a3b8" }}>{a.trigger}</td>
+                    <td style={{ ...tableCell, color: T.titleColor, fontWeight: 600 }}>{a.name}</td>
+                    <td style={{ ...tableCell, color: T.textMuted }}>{a.trigger}</td>
                     <td style={tableCell}>
                       <span style={{
                         padding: "3px 10px", borderRadius: 4, fontSize: 11, fontWeight: 600,
@@ -788,8 +921,8 @@ export default function NexusDashboard() {
                         color: a.status === "success" ? "#34d399" : a.status === "failed" ? "#f87171" : "#fbbf24",
                       }}>{a.status}</span>
                     </td>
-                    <td style={{ ...tableCell, color: "#64748b", fontFamily: "inherit" }}>{a.duration}</td>
-                    <td style={{ ...tableCell, color: "#475569", fontSize: 11 }}>{a.time}</td>
+                    <td style={{ ...tableCell, color: T.textMuted, fontFamily: "inherit" }}>{a.duration}</td>
+                    <td style={{ ...tableCell, color: T.textFaint, fontSize: 11 }}>{a.time}</td>
                   </tr>
                 ))}
               </tbody>
@@ -805,28 +938,28 @@ export default function NexusDashboard() {
               {LAYERS.map(l => (
                 <div key={l.id} style={{
                   padding: 16, borderRadius: 8,
-                  background: l.status === "active" ? "rgba(255,255,255,0.03)" : "rgba(255,255,255,0.01)",
-                  border: `1px solid ${l.status === "active" ? l.color + "30" : "rgba(255,255,255,0.04)"}`,
-                  opacity: l.status === "active" ? 1 : 0.5,
-                  borderTop: `3px solid ${l.status === "active" ? l.color : "#1e293b"}`,
+                  background: l.status === "active" ? T.layerBgActive : T.layerBgInactive,
+                  border: `1px solid ${l.status === "active" ? l.color + "30" : T.layerBorderInactive}`,
+                  opacity: l.status === "active" ? 1 : 0.6,
+                  borderTop: `3px solid ${l.status === "active" ? l.color : T.layerBorderTopInactive}`,
                 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                       <span style={{ fontSize: 18, color: l.color }}>{l.icon}</span>
                       <div>
-                        <div style={{ fontSize: 12, fontWeight: 700, color: l.status === "active" ? "#fff" : "#64748b", letterSpacing: 1 }}>
-                          <span style={{ fontSize: 10, color: "#475569", marginRight: 4 }}>L{l.id}</span>
+                        <div style={{ fontSize: 12, fontWeight: 700, color: l.status === "active" ? T.titleColor : T.textMuted, letterSpacing: 1 }}>
+                          <span style={{ fontSize: 10, color: T.textFaint, marginRight: 4 }}>L{l.id}</span>
                           {l.name}
                         </div>
-                        <div style={{ fontSize: 10, color: "#475569" }}>{l.type}</div>
+                        <div style={{ fontSize: 10, color: T.textFaint }}>{l.type}</div>
                       </div>
                     </div>
                     <StatusDot status={l.status} />
                   </div>
-                  <div style={{ fontSize: 11, color: "#64748b", marginBottom: 6 }}>{l.desc}</div>
-                  <div style={{ fontSize: 12, color: l.status === "active" ? l.color : "#334155", fontWeight: 600 }}>{l.metric}</div>
+                  <div style={{ fontSize: 11, color: T.textMuted, marginBottom: 6 }}>{l.desc}</div>
+                  <div style={{ fontSize: 12, color: l.status === "active" ? l.color : T.inactiveNumColor, fontWeight: 600 }}>{l.metric}</div>
                   {l.status === "active" && (
-                    <div style={{ marginTop: 8, height: 3, borderRadius: 2, background: "rgba(255,255,255,0.06)" }}>
+                    <div style={{ marginTop: 8, height: 3, borderRadius: 2, background: T.progressBg }}>
                       <div style={{ height: "100%", borderRadius: 2, background: l.color, width: `${l.score}%` }} />
                     </div>
                   )}
@@ -839,11 +972,11 @@ export default function NexusDashboard() {
         {/* FOOTER */}
         <div style={{
           marginTop: 24, padding: "16px 0",
-          borderTop: "1px solid rgba(255,255,255,0.04)",
+          borderTop: T.footerBorder,
           display: "flex", justifyContent: "space-between", alignItems: "center",
         }}>
-          <span style={{ fontSize: 10, color: "#334155", letterSpacing: 2 }}>NEXUS v1.0 · CATALYST AI · CONFIDENTIAL</span>
-          <span style={{ fontSize: 10, color: "#334155" }}>Data refreshes every 60 seconds · Supabase Real-Time</span>
+          <span style={{ fontSize: 10, color: T.footerText, letterSpacing: 2 }}>NEXUS v1.0 · CATALYST AI · CONFIDENTIAL</span>
+          <span style={{ fontSize: 10, color: T.footerText }}>Data refreshes every 60 seconds · Supabase Real-Time</span>
         </div>
       </div>
     </div>
