@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import EditProfile from "./EditProfile";
-import { LineChart, Line, AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, BarChart, Bar } from "recharts";
+import { LineChart, Line, AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, BarChart, Bar, CartesianGrid } from "recharts";
 
 const LAYERS = [
   { id: 0, name: "NEXUS", icon: "◈", type: "Command Center", color: "#7c3aed", score: 94, status: "active", metric: "Score: 87/100", desc: "Dashboard & Health Score" },
@@ -168,26 +168,32 @@ export default function NexusDashboard() {
   const isLight = theme === 'light';
   const T = {
     bg: isLight ? '#f1f5f9' : '#080c14',
+    shellBg: isLight
+      ? 'radial-gradient(circle at 8% 8%, rgba(56,189,248,0.16), transparent 24%), radial-gradient(circle at 88% 4%, rgba(124,58,237,0.12), transparent 22%), linear-gradient(180deg, #f8fbff 0%, #edf3fb 100%)'
+      : 'radial-gradient(circle at 8% 8%, rgba(56,189,248,0.14), transparent 24%), radial-gradient(circle at 88% 4%, rgba(124,58,237,0.18), transparent 22%), linear-gradient(180deg, #060816 0%, #0a1020 55%, #060816 100%)',
     text: isLight ? '#0f172a' : '#e2e8f0',
     textMuted: isLight ? '#475569' : '#94a3b8',
     textFaint: isLight ? '#94a3b8' : '#475569',
-    cardBg: isLight ? '#ffffff' : '#0d1321',
-    cardBorder: isLight ? '1px solid #e2e8f0' : '1px solid rgba(255,255,255,0.06)',
-    navBg: isLight ? 'rgba(248,250,252,0.97)' : 'rgba(8,12,20,0.95)',
-    navBorder: isLight ? '1px solid #e2e8f0' : '1px solid rgba(255,255,255,0.06)',
+    cardBg: isLight ? 'linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(248,250,252,0.96) 100%)' : 'linear-gradient(180deg, rgba(15,23,42,0.9) 0%, rgba(13,19,33,0.98) 100%)',
+    cardBorder: isLight ? '1px solid rgba(148,163,184,0.18)' : '1px solid rgba(255,255,255,0.08)',
+    cardShadow: isLight ? '0 20px 55px rgba(15,23,42,0.08), inset 0 1px 0 rgba(255,255,255,0.78)' : '0 24px 65px rgba(2,6,23,0.42), inset 0 1px 0 rgba(255,255,255,0.05)',
+    navBg: isLight ? 'rgba(255,255,255,0.74)' : 'rgba(8,12,20,0.72)',
+    navBorder: isLight ? '1px solid rgba(148,163,184,0.18)' : '1px solid rgba(255,255,255,0.08)',
     navTitle: isLight ? '#1e293b' : '#fff',
-    rowHover: isLight ? 'rgba(0,0,0,0.04)' : 'rgba(255,255,255,0.02)',
-    tableBorder: isLight ? '1px solid #e2e8f0' : '1px solid rgba(255,255,255,0.06)',
-    tableCellBorder: isLight ? '1px solid #f1f5f9' : '1px solid rgba(255,255,255,0.03)',
+    rowHover: isLight ? 'rgba(14,165,233,0.06)' : 'rgba(148,163,184,0.08)',
+    tableBorder: isLight ? '1px solid rgba(148,163,184,0.14)' : '1px solid rgba(255,255,255,0.08)',
+    tableHeadBg: isLight ? 'rgba(248,250,252,0.92)' : 'rgba(15,23,42,0.88)',
+    tableWrapBg: isLight ? 'rgba(255,255,255,0.68)' : 'rgba(15,23,42,0.42)',
+    tableCellBorder: isLight ? '1px solid rgba(226,232,240,0.9)' : '1px solid rgba(255,255,255,0.04)',
     tableCellText: isLight ? '#334155' : '#cbd5e1',
     dropdownBg: isLight ? '#ffffff' : '#0f172a',
     dropdownBorder: isLight ? '#e2e8f0' : '#334155',
     dropdownHover: isLight ? '#f1f5f9' : '#1e293b',
     dropdownText: isLight ? '#1e293b' : '#e2e8f0',
     titleColor: isLight ? '#0f172a' : '#fff',
-    subCardBg: isLight ? '#f8fafc' : '#0a0f1a',
-    reviewBg: isLight ? 'rgba(0,0,0,0.02)' : 'rgba(255,255,255,0.02)',
-    reviewBorder: isLight ? '1px solid #e2e8f0' : '1px solid rgba(255,255,255,0.04)',
+    subCardBg: isLight ? 'rgba(248,250,252,0.86)' : 'rgba(10,15,26,0.86)',
+    reviewBg: isLight ? 'rgba(248,250,252,0.86)' : 'rgba(255,255,255,0.03)',
+    reviewBorder: isLight ? '1px solid rgba(148,163,184,0.14)' : '1px solid rgba(255,255,255,0.05)',
     reviewBorderBad: isLight ? '1px solid rgba(248,113,113,0.4)' : '1px solid rgba(248,113,113,0.2)',
     layerBgActive: isLight ? 'rgba(0,0,0,0.02)' : 'rgba(255,255,255,0.03)',
     layerBgInactive: isLight ? 'rgba(0,0,0,0.01)' : 'rgba(255,255,255,0.01)',
@@ -202,20 +208,29 @@ export default function NexusDashboard() {
     viewAllBtn: isLight ? '1px solid #e2e8f0' : '1px solid rgba(255,255,255,0.1)',
     inactiveNumColor: isLight ? '#94a3b8' : '#334155',
     divider: isLight ? '#e2e8f0' : '#334155',
+    tabRailBg: isLight ? 'rgba(241,245,249,0.9)' : 'rgba(15,23,42,0.68)',
+    tabRailBorder: isLight ? '1px solid rgba(148,163,184,0.16)' : '1px solid rgba(255,255,255,0.08)',
+    tabActiveBg: isLight ? 'linear-gradient(135deg, rgba(14,165,233,0.16), rgba(124,58,237,0.14))' : 'linear-gradient(135deg, rgba(56,189,248,0.18), rgba(124,58,237,0.2))',
+    tabActiveText: isLight ? '#0f172a' : '#e2e8f0',
+    chartGrid: isLight ? 'rgba(148,163,184,0.16)' : 'rgba(148,163,184,0.12)',
   };
   const card = {
     background: T.cardBg,
     border: T.cardBorder,
-    borderRadius: 12,
-    padding: 20,
+    borderRadius: 24,
+    padding: 24,
+    boxShadow: T.cardShadow,
+    backdropFilter: 'blur(18px)',
+    position: 'relative',
+    overflow: 'hidden',
   };
   const sectionTitle = {
-    fontSize: 11,
-    fontWeight: 700,
-    letterSpacing: 4,
+    fontSize: 10,
+    fontWeight: 800,
+    letterSpacing: 3,
     textTransform: 'uppercase',
     color: T.textFaint,
-    marginBottom: 16,
+    marginBottom: 18,
   };
   const tableHead = {
     fontSize: 10,
@@ -223,16 +238,49 @@ export default function NexusDashboard() {
     letterSpacing: 1.5,
     textTransform: 'uppercase',
     color: T.textFaint,
-    padding: '10px 12px',
+    padding: '14px 16px',
     borderBottom: T.tableBorder,
     textAlign: 'left',
-    background: T.cardBg,
+    background: T.tableHeadBg,
   };
   const tableCell = {
-    padding: '10px 12px',
+    padding: '14px 16px',
     fontSize: 13,
     color: T.tableCellText,
     borderBottom: T.tableCellBorder,
+  };
+  const viewAllButton = {
+    background: T.subCardBg,
+    border: T.viewAllBtn,
+    color: T.textMuted,
+    padding: '7px 12px',
+    borderRadius: 999,
+    fontSize: 10,
+    cursor: 'pointer',
+    fontFamily: 'inherit',
+    fontWeight: 700,
+    letterSpacing: 1,
+    textTransform: 'uppercase',
+  };
+  const summaryStat = {
+    minWidth: 88,
+    padding: '10px 12px',
+    borderRadius: 16,
+    background: T.subCardBg,
+    border: T.tableBorder,
+    textAlign: 'center',
+  };
+  const tableFrame = {
+    overflowX: 'auto',
+    borderRadius: 18,
+    border: T.tableBorder,
+    background: T.tableWrapBg,
+  };
+  const chartPanel = {
+    background: T.subCardBg,
+    border: T.tableBorder,
+    borderRadius: 18,
+    padding: '12px 14px 6px',
   };
 
   // Close dropdown on outside click
@@ -308,6 +356,68 @@ export default function NexusDashboard() {
     { id: "automations", label: "Automations" },
     { id: "layers", label: "All Layers" },
   ];
+  const activeTabMeta = {
+    overview: {
+      eyebrow: 'Command Center',
+      title: 'Operations Overview',
+      description: 'Monitor platform health, live layer performance, recent demand, and today\'s schedule from one control surface.',
+      stats: [
+        { label: 'Active Layers', value: String(activeLayers.length) },
+        { label: 'Success Rate', value: `${successRate}%` },
+        { label: 'Live Leads', value: String(LEADS.length) },
+      ],
+    },
+    leads: {
+      eyebrow: 'Vanguard',
+      title: 'Lead Pipeline',
+      description: 'Track inbound demand, source quality, and conversion momentum without leaving the command surface.',
+      stats: [
+        { label: 'This Week', value: '142' },
+        { label: 'Capture Rate', value: '84%' },
+        { label: 'Hot Leads', value: String(LEADS.filter(l => l.score >= 90).length) },
+      ],
+    },
+    schedule: {
+      eyebrow: 'Tempo',
+      title: 'Schedule Operations',
+      description: 'Review utilization, provider load, room assignments, and no-show risk in one operational timeline.',
+      stats: [
+        { label: 'Appointments', value: String(APPOINTMENTS.length) },
+        { label: 'Utilization', value: '82%' },
+        { label: 'Risk Flags', value: '1' },
+      ],
+    },
+    reviews: {
+      eyebrow: 'Echo',
+      title: 'Reputation Signals',
+      description: 'Watch review velocity, response coverage, and customer sentiment with clearer triage visibility.',
+      stats: [
+        { label: 'Average', value: '4.8★' },
+        { label: 'Responses', value: '94%' },
+        { label: 'New Reviews', value: String(REVIEWS.length) },
+      ],
+    },
+    automations: {
+      eyebrow: 'Forge',
+      title: 'Automation Activity',
+      description: 'Inspect workflow health, timing, and retry behavior while keeping operational throughput in focus.',
+      stats: [
+        { label: 'Total Runs', value: '1,847' },
+        { label: 'Success Rate', value: `${successRate}%` },
+        { label: 'Failures', value: '1' },
+      ],
+    },
+    layers: {
+      eyebrow: 'System Stack',
+      title: 'All Layers',
+      description: 'See the full platform footprint, layer maturity, and inactive opportunities in one stacked systems view.',
+      stats: [
+        { label: 'Total Layers', value: String(LAYERS.length) },
+        { label: 'Active', value: String(activeLayers.length) },
+        { label: 'Inactive', value: String(LAYERS.length - activeLayers.length) },
+      ],
+    },
+  }[activeTab];
 
 
     // Modal overlay for EditProfile
@@ -318,14 +428,14 @@ export default function NexusDashboard() {
         left: 0,
         width: "100vw",
         height: "100vh",
-        background: "rgba(122, 122, 122, 0.75)",
+        background: isLight ? "rgba(148, 163, 184, 0.32)" : "rgba(2, 6, 23, 0.62)",
         zIndex: 2000,
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        backdropFilter: "blur(2px)"
+        backdropFilter: "blur(10px)"
       }}>
-        <div style={{ position: "relative", zIndex: 2100, minWidth: 380 }}>
+        <div style={{ position: "relative", zIndex: 2100, minWidth: 380, maxWidth: 'min(92vw, 520px)' }}>
           <EditProfile
             user={user}
             onSave={handleProfileSave}
@@ -343,13 +453,15 @@ export default function NexusDashboard() {
   return (
     <div style={{
       fontFamily: "'JetBrains Mono', 'SF Mono', 'Fira Code', monospace",
-      background: T.bg,
+      background: T.shellBg,
       color: T.text,
       minHeight: "100vh",
       fontSize: 13,
-      position: "relative"
+      position: "relative",
+      overflow: 'hidden',
     }}>
-      {/* Success Snackbar after login */}
+      <div style={{ position: 'fixed', top: -120, left: -80, width: 320, height: 320, borderRadius: '50%', background: isLight ? 'rgba(56,189,248,0.18)' : 'rgba(56,189,248,0.14)', filter: 'blur(80px)', pointerEvents: 'none' }} />
+      <div style={{ position: 'fixed', top: 40, right: -40, width: 300, height: 300, borderRadius: '50%', background: isLight ? 'rgba(124,58,237,0.14)' : 'rgba(124,58,237,0.16)', filter: 'blur(90px)', pointerEvents: 'none' }} />
       {modal}
       {showSnackbar && (
         <div className="fixed top-8 left-1/2 z-[9999] -translate-x-1/2 flex items-center gap-3 px-8 py-5 rounded-2xl shadow-2xl border-4 border-cyan-400 bg-slate-900/95 animate-fade-in-up">
@@ -359,364 +471,441 @@ export default function NexusDashboard() {
       )}
       <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
 
-      {/* NAV */}
-      <nav style={{
-        display: "flex", alignItems: "center", justifyContent: "space-between",
-        padding: "12px 24px",
-        borderBottom: T.navBorder,
-        background: T.navBg,
-        backdropFilter: "blur(20px)",
-        position: "sticky", top: 0, zIndex: 100,
-      }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <div style={{
-            width: 32, height: 32, borderRadius: 8,
-            background: "linear-gradient(135deg, #7c3aed, #2563eb)",
-            display: "flex", alignItems: "center", justifyContent: "center",
-            fontSize: 16, fontWeight: 800, color: "#fff",
-            overflow: "hidden"
-          }}>
-            <img src="/assets/logo.png" alt="Logo" style={{ width: 32, height: 32, objectFit: "contain", display: "block" }} />
-          </div>
-          <div>
-            <div style={{ fontSize: 14, fontWeight: 700, color: T.navTitle, letterSpacing: 2 }}>NEXUS</div>
-            <div style={{ fontSize: 9, color: T.textFaint, letterSpacing: 3, textTransform: "uppercase" }}>Catalyst AI Command Center</div>
-          </div>
-        </div>
-
-        <div style={{ display: "flex", gap: 2 }}>
-          {tabs.map(t => (
-            <button key={t.id} onClick={() => setActiveTab(t.id)} style={{
-              padding: "6px 14px", borderRadius: 6, border: "none", cursor: "pointer",
-              fontSize: 11, fontWeight: 600, letterSpacing: 0.5,
-              fontFamily: "inherit",
-              background: activeTab === t.id ? "rgba(124,58,237,0.15)" : "transparent",
-              color: activeTab === t.id ? "#a78bfa" : "#64748b",
-              transition: "all 0.2s",
-            }}>{t.label}</button>
-          ))}
-        </div>
-
-        <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-          <div style={{ textAlign: "right" }}>
-            <div style={{ fontSize: 11, color: T.textMuted }}>
-              {user && user.full_name ? user.full_name : "User"}
+      <div style={{ maxWidth: 1600, margin: '0 auto', padding: '24px', display: 'flex', gap: 22, alignItems: 'flex-start', flexWrap: 'wrap', position: 'relative', zIndex: 1 }}>
+        <aside style={{ ...card, flex: '0 0 280px', minWidth: 260, maxWidth: 290, padding: 22, position: 'sticky', top: 24, alignSelf: 'flex-start' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 22 }}>
+            <div style={{
+              width: 46,
+              height: 35,
+              borderRadius: 8,
+              background: 'linear-gradient(135deg, #7c3aed, #2563eb)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              overflow: 'hidden',
+              boxShadow: isLight ? '0 12px 30px rgba(37,99,235,0.16)' : '0 16px 34px rgba(37,99,235,0.24)'
+            }}>
+              <img src="/assets/logo.png" alt="Logo" style={{ objectFit: 'contain', display: 'block' }} />
             </div>
-            <div style={{ fontSize: 10, color: T.textFaint }}>{time.toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</div>
-          </div>
-          <div ref={avatarRef} style={{ position: "relative" }}>
-            <div
-              style={{
-                width: 32, height: 32, borderRadius: "50%",
-                background: "linear-gradient(135deg, #059669, #0d9488)",
-                display: "flex", alignItems: "center", justifyContent: "center",
-                overflow: "hidden", cursor: "pointer",
-                border: avatarMenuOpen ? "2px solid #22d3ee" : "none",
-                boxShadow: avatarMenuOpen ? "0 0 0 2px #0e7490" : undefined,
-                transition: "border 0.2s, box-shadow 0.2s"
-              }}
-              onClick={() => setAvatarMenuOpen(v => !v)}
-              title={user && user.full_name ? user.full_name : "User"}
-            >
-              <img
-                src={user && user.avatar_url ? user.avatar_url : "/assets/default_avatar.png"}
-                alt="User Avatar"
-                style={{ width: 32, height: 32, objectFit: "cover", borderRadius: "50%" }}
-              />
+            <div>
+              <div style={{ fontSize: 16, fontWeight: 800, color: T.navTitle, letterSpacing: 2.4 }}>NEXUS</div>
+              <div style={{ fontSize: 9, color: T.textFaint, letterSpacing: 3, textTransform: 'uppercase' }}>Catalyst AI Command Center</div>
             </div>
-            {avatarMenuOpen && (
-              <div
+          </div>
+
+          <div style={{ padding: 16, borderRadius: 20, background: T.subCardBg, border: T.tableBorder, marginBottom: 18 }}>
+            <div style={{ ...sectionTitle, marginBottom: 12 }}>System Pulse</div>
+            <div style={{ fontSize: 34, fontWeight: 800, color: T.titleColor, lineHeight: 1 }}>{animatedScore}</div>
+            <div style={{ fontSize: 11, color: T.textMuted, marginTop: 6 }}>Health score with {successRate}% automation uptime.</div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 14 }}>
+              <div style={summaryStat}>
+                <div style={{ fontSize: 16, fontWeight: 700, color: T.titleColor }}>{activeLayers.length}</div>
+                <div style={{ fontSize: 9, color: T.textFaint, letterSpacing: 1.2 }}>ACTIVE</div>
+              </div>
+              <div style={summaryStat}>
+                <div style={{ fontSize: 16, fontWeight: 700, color: '#60a5fa' }}>{LEADS.length}</div>
+                <div style={{ fontSize: 9, color: T.textFaint, letterSpacing: 1.2 }}>LEADS</div>
+              </div>
+            </div>
+          </div>
+
+          <div style={{ ...sectionTitle, marginBottom: 12 }}>Navigation</div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 18 }}>
+            {tabs.map(t => (
+              <button
+                key={t.id}
+                onClick={() => setActiveTab(t.id)}
                 style={{
-                  position: "absolute",
-                  right: 0,
-                  top: 40,
-                  minWidth: 180,
-                  background: T.dropdownBg,
-                  border: `1px solid ${T.dropdownBorder}`,
-                  borderRadius: 10,
-                  boxShadow: "0 8px 32px 0 rgba(0,0,0,0.25)",
-                  zIndex: 1000,
-                  padding: "8px 0"
+                  width: '100%',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 10,
+                  padding: '12px 14px',
+                  borderRadius: 16,
+                  border: activeTab === t.id ? 'none' : T.tabRailBorder,
+                  background: activeTab === t.id ? T.tabActiveBg : T.subCardBg,
+                  color: activeTab === t.id ? T.tabActiveText : T.textMuted,
+                  cursor: 'pointer',
+                  fontFamily: 'inherit',
+                  fontSize: 11,
+                  fontWeight: 700,
+                  letterSpacing: 1,
+                  textTransform: 'uppercase',
+                  boxShadow: activeTab === t.id ? (isLight ? '0 10px 24px rgba(14,165,233,0.12)' : '0 14px 24px rgba(2,6,23,0.22)') : 'none',
                 }}
               >
-                <button
-                  style={{
-                    width: "100%",
-                    background: "none",
-                    border: "none",
-                    color: T.dropdownText,
-                    fontWeight: 600,
-                    fontSize: 14,
-                    padding: "10px 20px",
-                    textAlign: "left",
-                    cursor: "pointer",
-                    borderRadius: 6,
-                    transition: "background 0.15s",
-                  }}
-                  onMouseOver={e => e.currentTarget.style.background = T.dropdownHover}
-                  onMouseOut={e => e.currentTarget.style.background = "transparent"}
-                  onClick={handleProfileClick}
-                >
-                  Profile
-                </button>
-                <button
-                  style={{
-                    width: "100%",
-                    background: "none",
-                    border: "none",
-                    color: T.dropdownText,
-                    fontWeight: 600,
-                    fontSize: 14,
-                    padding: "10px 20px",
-                    textAlign: "left",
-                    cursor: "pointer",
-                    borderRadius: 6,
-                    transition: "background 0.15s",
-                  }}
-                  onMouseOver={e => e.currentTarget.style.background = T.dropdownHover}
-                  onMouseOut={e => e.currentTarget.style.background = "transparent"}
-                  onClick={() => { setAvatarMenuOpen(false); /* TODO: open settings modal/page */ }}
-                >
-                  Settings
-                </button>
-                <div style={{ display: 'flex', alignItems: 'center', width: '100%' }}>
-                  <span
-                    style={{
-                      flex: 1,
-                      color: '#38bdf8',
-                      fontWeight: 600,
-                      fontSize: 14,
-                      padding: '10px 20px',
-                      textAlign: 'left',
-                      borderRadius: 6,
-                      userSelect: 'none',
-                    }}
-                  >
-                    Theme
-                  </span>
-                  {/* Theme Switch */}
-                  <label style={{ display: 'flex', alignItems: 'center', marginRight: 16, marginLeft: 4, cursor: 'pointer', userSelect: 'none' }}>
-                    <input
-                      type="checkbox"
-                      checked={theme === 'dark'}
-                      onChange={toggleTheme}
-                      style={{ display: 'none' }}
-                    />
-                    <span style={{
-                      width: 36,
-                      height: 20,
-                      borderRadius: 12,
-                      background: theme === 'dark' ? '#334155' : '#cbd5e1',
-                      position: 'relative',
-                      display: 'inline-block',
-                      transition: 'background 0.2s',
-                    }}>
-                      <span style={{
-                        position: 'absolute',
-                        left: theme === 'dark' ? 18 : 2,
-                        top: 2,
-                        width: 16,
-                        height: 16,
-                        borderRadius: '50%',
-                        background: theme === 'dark' ? '#38bdf8' : '#fbbf24',
-                        boxShadow: '0 1px 4px #0002',
-                        transition: 'left 0.2s, background 0.2s',
-                        display: 'block',
-                      }} />
-                    </span>
-                  </label>
-                </div>
-                <div style={{ borderTop: `1px solid ${T.divider}`, margin: "8px 0" }} />
-                <button
-                  onClick={handleLogout}
-                  style={{
-                    width: "100%",
-                    background: "none",
-                    border: "none",
-                    color: "#f87171",
-                    fontWeight: 700,
-                    fontSize: 14,
-                    padding: "10px 20px",
-                    textAlign: "left",
-                    cursor: "pointer",
-                    borderRadius: 6,
-                    transition: "background 0.15s",
-                  }}
-                  onMouseOver={e => e.currentTarget.style.background = T.dropdownHover}
-                  onMouseOut={e => e.currentTarget.style.background = "transparent"}
-                >
-                  Log out
-                </button>
-              </div>
-            )}
+                <span>{t.label}</span>
+                <span style={{ opacity: activeTab === t.id ? 1 : 0.45 }}>0{tabs.findIndex(tab => tab.id === t.id) + 1}</span>
+              </button>
+            ))}
           </div>
-        </div>
-      </nav>
 
-      <div style={{ padding: 24, maxWidth: 1400, margin: "0 auto" }}>
+          <div style={{ paddingTop: 16, borderTop: T.footerBorder, display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div style={{ fontSize: 10, color: T.footerText, letterSpacing: 2 }}>NEXUS v1.0</div>
+            <div style={{ fontSize: 10, color: T.textFaint, lineHeight: 1.7 }}>Data refreshes every 60 seconds and remains synced with the operational dashboard state.</div>
+          </div>
+        </aside>
+
+        <main style={{ flex: '1 1 980px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 20 }}>
+          <section style={{ ...card, padding: 24, overflow: 'visible', zIndex: 20 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'stretch', gap: 18, flexWrap: 'wrap', overflow: 'visible' }}>
+              <div style={{ flex: '1 1 520px', minWidth: 0 }}>
+                <div style={sectionTitle}>{activeTabMeta.eyebrow}</div>
+                <div style={{ fontSize: 28, fontWeight: 800, color: T.titleColor, lineHeight: 1.1, marginBottom: 6 }}>{activeTabMeta.title.replace('Operations Overview', 'Overview')}</div>
+                {/* Shortened description for compactness */}
+                <div style={{ fontSize: 12, color: T.textMuted, lineHeight: 1.5, maxWidth: 520 }}>
+                  Platform health, live layers, and demand at a glance.
+                </div>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 12 }}>
+                  {activeTabMeta.stats.map(stat => (
+                    <div key={stat.label} style={{ ...summaryStat, minWidth: 110, textAlign: 'left', padding: '10px 12px' }}>
+                      <div style={{ fontSize: 16, fontWeight: 800, color: T.titleColor, marginBottom: 2 }}>{stat.value}</div>
+                      <div style={{ fontSize: 9, color: T.textFaint, letterSpacing: 1.5 }}>{stat.label.toUpperCase()}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div style={{ flex: '0 1 340px', minWidth: 280, display: 'grid', gap: 12 }}>
+                <div style={{ padding: 16, borderRadius: 20, background: T.subCardBg, border: T.tableBorder }}>
+                  <div style={{ fontSize: 10, color: T.textFaint, letterSpacing: 2, textTransform: 'uppercase', marginBottom: 6 }}>Live Timestamp</div>
+                  <div style={{ fontSize: 14, fontWeight: 700, color: T.titleColor }}>{time.toLocaleString("en-US", { weekday: "long", month: "short", day: "numeric" })}</div>
+                  <div style={{ fontSize: 12, color: T.textMuted, marginTop: 4 }}>{time.toLocaleString("en-US", { hour: "numeric", minute: "2-digit" })}</div>
+                </div>
+
+                <div style={{ padding: 16, borderRadius: 20, background: T.subCardBg, border: T.tableBorder, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16 }}>
+                  <div>
+                    <div style={{ fontSize: 10, color: T.textFaint, letterSpacing: 2, textTransform: 'uppercase', marginBottom: 6 }}>Operator</div>
+                    <div style={{ fontSize: 14, fontWeight: 700, color: T.titleColor }}>{user && user.full_name ? user.full_name : 'User'}</div>
+                    <div style={{ fontSize: 11, color: T.textMuted, marginTop: 4 }}>Command access active</div>
+                  </div>
+                  <div ref={avatarRef} style={{ position: 'relative', zIndex: avatarMenuOpen ? 30 : 'auto' }}>
+                    <div
+                      style={{
+                        width: 44,
+                        height: 44,
+                        borderRadius: '50%',
+                        background: 'linear-gradient(135deg, #059669, #0d9488)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        overflow: 'hidden',
+                        cursor: 'pointer',
+                        border: avatarMenuOpen ? '2px solid #22d3ee' : 'none',
+                        boxShadow: avatarMenuOpen ? '0 0 0 2px #0e7490' : (isLight ? '0 8px 20px rgba(15,23,42,0.08)' : '0 10px 20px rgba(2,6,23,0.24)'),
+                        transition: 'border 0.2s, box-shadow 0.2s'
+                      }}
+                      onClick={() => setAvatarMenuOpen(v => !v)}
+                      title={user && user.full_name ? user.full_name : 'User'}
+                    >
+                      <img
+                        src={user && user.avatar_url ? user.avatar_url : '/assets/default_avatar.png'}
+                        alt="User Avatar"
+                        style={{ width: 44, height: 44, objectFit: 'cover', borderRadius: '50%' }}
+                      />
+                    </div>
+                    {avatarMenuOpen && (
+                      <div
+                        style={{
+                          position: 'absolute',
+                          right: 0,
+                          top: 52,
+                          minWidth: 180,
+                          background: T.dropdownBg,
+                          border: `1px solid ${T.dropdownBorder}`,
+                          borderRadius: 10,
+                          boxShadow: '0 8px 32px 0 rgba(0,0,0,0.25)',
+                          zIndex: 3000,
+                          padding: '8px 0'
+                        }}
+                      >
+                        <button
+                          style={{
+                            width: '100%',
+                            background: 'none',
+                            border: 'none',
+                            color: T.dropdownText,
+                            fontWeight: 600,
+                            fontSize: 14,
+                            padding: '10px 20px',
+                            textAlign: 'left',
+                            cursor: 'pointer',
+                            borderRadius: 6,
+                            transition: 'background 0.15s',
+                          }}
+                          onMouseOver={e => e.currentTarget.style.background = T.dropdownHover}
+                          onMouseOut={e => e.currentTarget.style.background = 'transparent'}
+                          onClick={handleProfileClick}
+                        >
+                          Profile
+                        </button>
+                        <button
+                          style={{
+                            width: '100%',
+                            background: 'none',
+                            border: 'none',
+                            color: T.dropdownText,
+                            fontWeight: 600,
+                            fontSize: 14,
+                            padding: '10px 20px',
+                            textAlign: 'left',
+                            cursor: 'pointer',
+                            borderRadius: 6,
+                            transition: 'background 0.15s',
+                          }}
+                          onMouseOver={e => e.currentTarget.style.background = T.dropdownHover}
+                          onMouseOut={e => e.currentTarget.style.background = 'transparent'}
+                          onClick={() => { setAvatarMenuOpen(false); }}
+                        >
+                          Settings
+                        </button>
+                        <div style={{ display: 'flex', alignItems: 'center', width: '100%' }}>
+                          <span
+                            style={{
+                              flex: 1,
+                              color: '#38bdf8',
+                              fontWeight: 600,
+                              fontSize: 14,
+                              padding: '10px 20px',
+                              textAlign: 'left',
+                              borderRadius: 6,
+                              userSelect: 'none',
+                            }}
+                          >
+                            Theme
+                          </span>
+                          <label style={{ display: 'flex', alignItems: 'center', marginRight: 16, marginLeft: 4, cursor: 'pointer', userSelect: 'none' }}>
+                            <input
+                              type="checkbox"
+                              checked={theme === 'dark'}
+                              onChange={toggleTheme}
+                              style={{ display: 'none' }}
+                            />
+                            <span style={{
+                              width: 36,
+                              height: 20,
+                              borderRadius: 12,
+                              background: theme === 'dark' ? '#334155' : '#cbd5e1',
+                              position: 'relative',
+                              display: 'inline-block',
+                              transition: 'background 0.2s',
+                            }}>
+                              <span style={{
+                                position: 'absolute',
+                                left: theme === 'dark' ? 18 : 2,
+                                top: 2,
+                                width: 16,
+                                height: 16,
+                                borderRadius: '50%',
+                                background: theme === 'dark' ? '#38bdf8' : '#fbbf24',
+                                boxShadow: '0 1px 4px #0002',
+                                transition: 'left 0.2s, background 0.2s',
+                                display: 'block',
+                              }} />
+                            </span>
+                          </label>
+                        </div>
+                        <div style={{ borderTop: `1px solid ${T.divider}`, margin: '8px 0' }} />
+                        <button
+                          onClick={handleLogout}
+                          style={{
+                            width: '100%',
+                            background: 'none',
+                            border: 'none',
+                            color: '#f87171',
+                            fontWeight: 700,
+                            fontSize: 14,
+                            padding: '10px 20px',
+                            textAlign: 'left',
+                            cursor: 'pointer',
+                            borderRadius: 6,
+                            transition: 'background 0.15s',
+                          }}
+                          onMouseOver={e => e.currentTarget.style.background = T.dropdownHover}
+                          onMouseOut={e => e.currentTarget.style.background = 'transparent'}
+                        >
+                          Log out
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
 
         {/* OVERVIEW TAB */}
         {activeTab === "overview" && (
-          <>
-            {/* TOP ROW: Health + KPIs + Trend */}
-            <div style={{ display: "grid", gridTemplateColumns: "280px 1fr 320px", gap: 16, marginBottom: 16 }}>
-              {/* Health Score */}
-              <div style={{ ...card, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
-                <HealthGauge score={animatedScore} />
-                <div style={{ display: "flex", gap: 24, marginTop: 16 }}>
-                  <div style={{ textAlign: "center" }}>
-                    <div style={{ fontSize: 18, fontWeight: 700, color: T.titleColor }}>5</div>
-                    <div style={{ fontSize: 9, color: T.textFaint, letterSpacing: 2 }}>ACTIVE</div>
+          <div style={{ display: 'grid', gap: 20 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.28fr) minmax(320px, 0.92fr)', gap: 20, alignItems: 'stretch' }}>
+              <section style={{ ...card, padding: 24 }}>
+                {/* Move text above the two columns for compactness */}
+                <div style={{ marginBottom: 10 }}>
+                  <div style={sectionTitle}>System Health</div>
+                  <div style={{ fontSize: 22, fontWeight: 800, color: T.titleColor, lineHeight: 1.1, marginBottom: 4 }}>Platform signal and operational demand in one glance.</div>
+                  <div style={{ fontSize: 12, color: T.textMuted, lineHeight: 1.5 }}>The command center now emphasizes platform health first, then layers and operational queues below it.</div>
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'minmax(240px, 290px) minmax(0, 1fr)', gap: 20, alignItems: 'center' }}>
+                  <div style={{ padding: 14, borderRadius: 22, background: T.subCardBg, border: T.tableBorder }}>
+                    <HealthGauge score={animatedScore} />
+                    <div style={{ display: 'flex', gap: 10, justifyContent: 'center', marginTop: 8, flexWrap: 'nowrap' }}>
+                      <div style={{ ...summaryStat, minWidth: 80 }}>
+                        <div style={{ fontSize: 16, fontWeight: 700, color: T.titleColor }}>5</div>
+                        <div style={{ fontSize: 9, color: T.textFaint, letterSpacing: 2 }}>ACTIVE</div>
+                      </div>
+                      <div style={{ ...summaryStat, minWidth: 80 }}>
+                        <div style={{ fontSize: 16, fontWeight: 700, color: T.inactiveNumColor }}>8</div>
+                        <div style={{ fontSize: 9, color: T.textFaint, letterSpacing: 2 }}>INACTIVE</div>
+                      </div>
+                      <div style={{ ...summaryStat, minWidth: 80, padding: '8px 0', background: T.subCardBg, border: T.tableBorder, fontSize: 13 }}>
+                        <span style={{ fontSize: 15, fontWeight: 700, color: '#2add42' }}>{successRate}%</span>
+                        <span style={{ display: 'block', fontSize: 9, color: T.textFaint, letterSpacing: 1.2, marginTop: 2 }}>UPTIME</span>
+                      </div>
+                    </div>
                   </div>
-                  <div style={{ textAlign: "center" }}>
-                    <div style={{ fontSize: 18, fontWeight: 700, color: T.inactiveNumColor }}>8</div>
-                    <div style={{ fontSize: 9, color: T.textFaint, letterSpacing: 2 }}>INACTIVE</div>
-                  </div>
-                  <div style={{ textAlign: "center" }}>
-                    <div style={{ fontSize: 18, fontWeight: 700, color: "#00e676" }}>{successRate}%</div>
-                    <div style={{ fontSize: 9, color: T.textFaint, letterSpacing: 2 }}>UPTIME</div>
+                  <div style={{ ...chartPanel, height: 200, display: 'flex', flexDirection: 'column', justifyContent: 'flex-start' }}>
+                    <div style={{ ...sectionTitle, marginBottom: 8 }}>7-Day Health Trend</div>
+                    <div style={{ flex: 1, minHeight: 0 }}>
+                      <ResponsiveContainer width="100%" height={170}>
+                        <AreaChart data={healthTrend} margin={{ top: 8, right: 6, left: -18, bottom: 0 }}>
+                          <defs>
+                            <linearGradient id="healthGrad" x1="0" y1="0" x2="0" y2="1">
+                              <stop offset="0%" stopColor="#00e676" stopOpacity={0.3} />
+                              <stop offset="100%" stopColor="#00e676" stopOpacity={0} />
+                            </linearGradient>
+                          </defs>
+                          <CartesianGrid stroke={T.chartGrid} vertical={false} strokeDasharray="4 4" />
+                          <XAxis dataKey="day" tick={{ fontSize: 10, fill: T.textFaint }} axisLine={false} tickLine={false} />
+                          <YAxis domain={[70, 100]} hide />
+                          <Tooltip cursor={{ stroke: T.chartGrid, strokeWidth: 1 }} contentStyle={{ background: T.tooltipBg, border: T.tooltipBorder, borderRadius: 12, fontSize: 12, color: T.tooltipColor }} />
+                          <Area type="monotone" dataKey="score" stroke="#00e676" fill="url(#healthGrad)" strokeWidth={3} dot={false} activeDot={{ r: 4, fill: '#00e676', stroke: isLight ? '#ffffff' : '#0f172a', strokeWidth: 2 }} />
+                        </AreaChart>
+                      </ResponsiveContainer>
+                    </div>
                   </div>
                 </div>
-              </div>
+              </section>
 
-              {/* KPI Cards */}
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: 12 }}>
+              <section style={{ display: 'grid', gap: 14 }}>
                 {[
-                  { label: "Leads This Week", value: "142", change: "+18%", color: "#60a5fa", icon: "☎" },
-                  { label: "Appointments Today", value: "7", change: "82% util", color: "#4ade80", icon: "◷" },
-                  { label: "Review Average", value: "4.8★", change: "+0.2", color: "#fbbf24", icon: "◐" },
-                  { label: "Automations Run", value: "1,847", change: "96% success", color: "#a78bfa", icon: "⚡" },
-                ].map((k, i) => (
-                  <div key={i} style={{ ...card, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                      <span style={{ fontSize: 9, color: T.textFaint, letterSpacing: 2, textTransform: "uppercase" }}>{k.label}</span>
-                      <span style={{ fontSize: 16, opacity: 0.3 }}>{k.icon}</span>
+                  { label: 'Leads This Week', value: '142', change: '+18%', color: '#60a5fa', icon: '☎' },
+                  { label: 'Appointments Today', value: '7', change: '82% util', color: '#4ade80', icon: '◷' },
+                  { label: 'Review Average', value: '4.8★', change: '+0.2', color: '#fbbf24', icon: '◐' },
+                  { label: 'Automations Run', value: '1,847', change: '96% success', color: '#a78bfa', icon: '⚡' },
+                ].reduce((rows, item, index, arr) => {
+                  if (index % 2 === 0) rows.push(arr.slice(index, index + 2));
+                  return rows;
+                }, []).map((row, index) => (
+                  <div key={index} style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 14 }}>
+                    {row.map(k => (
+                      <div key={k.label} style={{ ...card, minHeight: 170, padding: '22px 20px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+                        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
+                          <div style={{ fontSize: 9, color: T.textFaint, letterSpacing: 2, textTransform: 'uppercase', lineHeight: 1.6, maxWidth: 108 }}>{k.label}</div>
+                          <div style={{ width: 38, height: 38, borderRadius: 14, background: T.subCardBg, border: T.tableBorder, display: 'flex', alignItems: 'center', justifyContent: 'center', color: k.color, fontSize: 17 }}>{k.icon}</div>
+                        </div>
+                        <div>
+                          <div style={{ fontSize: 30, fontWeight: 800, color: T.titleColor, lineHeight: 1, marginBottom: 8 }}>{k.value}</div>
+                          <div style={{ fontSize: 11, color: k.color, fontWeight: 700 }}>{k.change}</div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </section>
+            </div>
+
+            <section style={{ ...card, padding: 22 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+                <div style={sectionTitle}>Active Layers</div>
+                <div style={{ fontSize: 10, color: T.textFaint, letterSpacing: 2 }}>LIVE STACK</div>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14 }}>
+                {activeLayers.map(l => (
+                  <div key={l.id} style={{
+                    ...card,
+                    borderTop: `3px solid ${l.color}`,
+                    padding: 20,
+                    cursor: 'pointer',
+                    transition: 'all 0.2s',
+                  }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <span style={{ fontSize: 16, color: l.color }}>{l.icon}</span>
+                        <span style={{ fontSize: 12, fontWeight: 700, color: T.titleColor, letterSpacing: 1 }}>{l.name}</span>
+                      </div>
+                      <StatusDot status={l.status} />
                     </div>
-                    <div style={{ fontSize: 28, fontWeight: 800, color: T.titleColor, marginTop: 8 }}>{k.value}</div>
-                    <div style={{ fontSize: 11, color: k.color, fontWeight: 600, marginTop: 4 }}>{k.change}</div>
+                    <div style={{ fontSize: 10, color: T.textFaint, marginBottom: 8 }}>{l.type}</div>
+                    <div style={{ fontSize: 13, color: l.color, fontWeight: 600 }}>{l.metric}</div>
+                    <div style={{ marginTop: 8, height: 4, borderRadius: 2, background: T.progressBg, overflow: 'hidden' }}>
+                      <div style={{ height: '100%', borderRadius: 2, background: l.color, width: `${l.score}%`, transition: 'width 1s ease' }} />
+                    </div>
                   </div>
                 ))}
               </div>
+            </section>
 
-              {/* Health Trend */}
-              <div style={card}>
-                <div style={sectionTitle}>7-Day Health Trend</div>
-                <ResponsiveContainer width="100%" height={120}>
-                  <AreaChart data={healthTrend}>
-                    <defs>
-                      <linearGradient id="healthGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#00e676" stopOpacity={0.3} />
-                        <stop offset="100%" stopColor="#00e676" stopOpacity={0} />
-                      </linearGradient>
-                    </defs>
-                    <XAxis dataKey="day" tick={{ fontSize: 10, fill: "#475569" }} axisLine={false} tickLine={false} />
-                    <YAxis domain={[70, 100]} hide />
-                    <Tooltip contentStyle={{ background: T.tooltipBg, border: T.tooltipBorder, borderRadius: 8, fontSize: 12, color: T.tooltipColor }} />
-                    <Area type="monotone" dataKey="score" stroke="#00e676" fill="url(#healthGrad)" strokeWidth={2} dot={false} />
-                  </AreaChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-
-            {/* ACTIVE LAYER STATUS CARDS */}
-            <div style={{ ...sectionTitle, marginTop: 8 }}>Active Layers</div>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 12, marginBottom: 16 }}>
-              {activeLayers.map(l => (
-                <div key={l.id} style={{
-                  ...card, borderTop: `3px solid ${l.color}`,
-                  cursor: "pointer", transition: "all 0.2s",
-                }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                      <span style={{ fontSize: 16, color: l.color }}>{l.icon}</span>
-                      <span style={{ fontSize: 12, fontWeight: 700, color: T.titleColor, letterSpacing: 1 }}>{l.name}</span>
-                    </div>
-                    <StatusDot status={l.status} />
-                  </div>
-                  <div style={{ fontSize: 10, color: T.textFaint, marginBottom: 8 }}>{l.type}</div>
-                  <div style={{ fontSize: 13, color: l.color, fontWeight: 600 }}>{l.metric}</div>
-                  <div style={{
-                    marginTop: 8, height: 4, borderRadius: 2, background: T.progressBg,
-                    overflow: "hidden",
-                  }}>
-                    <div style={{
-                      height: "100%", borderRadius: 2, background: l.color,
-                      width: `${l.score}%`, transition: "width 1s ease",
-                    }} />
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* BOTTOM: Leads + Appointments side by side */}
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
-              {/* Recent Leads */}
-              <div style={card}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.05fr) minmax(0, 0.95fr)', gap: 20 }}>
+              <section style={card}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
                   <div style={sectionTitle}>Recent Leads</div>
-                  <button onClick={() => setActiveTab("leads")} style={{
-                    background: "none", border: T.viewAllBtn, color: T.textMuted,
-                    padding: "4px 10px", borderRadius: 4, fontSize: 10, cursor: "pointer", fontFamily: "inherit",
-                  }}>View All</button>
+                  <button onClick={() => setActiveTab('leads')} style={viewAllButton}>View All</button>
                 </div>
-                <table style={{ width: "100%", borderCollapse: "collapse" }}>
-                  <thead>
-                    <tr>
-                      <th style={tableHead}>Name</th>
-                      <th style={tableHead}>Source</th>
-                      <th style={tableHead}>Status</th>
-                      <th style={tableHead}>Time</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {LEADS.slice(0, 5).map(l => (
-                      <tr key={l.id} style={{ transition: "background 0.2s" }}
-                        onMouseEnter={e => e.currentTarget.style.background = T.rowHover}
-                        onMouseLeave={e => e.currentTarget.style.background = "transparent"}>
-                        <td style={{ ...tableCell, color: T.titleColor, fontWeight: 600 }}>{l.name}</td>
-                        <td style={tableCell}>{l.source}</td>
-                        <td style={tableCell}><LeadBadge status={l.status} /></td>
-                        <td style={{ ...tableCell, color: T.textFaint, fontSize: 11 }}>{l.time}</td>
+                <div style={tableFrame}>
+                  <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                    <thead>
+                      <tr>
+                        <th style={tableHead}>Name</th>
+                        <th style={tableHead}>Source</th>
+                        <th style={tableHead}>Status</th>
+                        <th style={tableHead}>Time</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody>
+                      {LEADS.slice(0, 5).map(l => (
+                        <tr key={l.id} style={{ transition: 'background 0.2s' }} onMouseEnter={e => e.currentTarget.style.background = T.rowHover} onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
+                          <td style={{ ...tableCell, color: T.titleColor, fontWeight: 600 }}>{l.name}</td>
+                          <td style={tableCell}>{l.source}</td>
+                          <td style={tableCell}><LeadBadge status={l.status} /></td>
+                          <td style={{ ...tableCell, color: T.textFaint, fontSize: 11 }}>{l.time}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
 
-              {/* Today's Appointments */}
-              <div style={card}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+              <section style={card}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
                   <div style={sectionTitle}>Today's Schedule</div>
-                  <button onClick={() => setActiveTab("schedule")} style={{
-                    background: "none", border: T.viewAllBtn, color: T.textMuted,
-                    padding: "4px 10px", borderRadius: 4, fontSize: 10, cursor: "pointer", fontFamily: "inherit",
-                  }}>View All</button>
+                  <button onClick={() => setActiveTab('schedule')} style={viewAllButton}>View All</button>
                 </div>
-                <table style={{ width: "100%", borderCollapse: "collapse" }}>
-                  <thead>
-                    <tr>
-                      <th style={tableHead}>Time</th>
-                      <th style={tableHead}>Patient</th>
-                      <th style={tableHead}>Type</th>
-                      <th style={tableHead}>Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {APPOINTMENTS.slice(0, 5).map(a => (
-                      <tr key={a.id}
-                        onMouseEnter={e => e.currentTarget.style.background = T.rowHover}
-                        onMouseLeave={e => e.currentTarget.style.background = "transparent"}>
-                        <td style={{ ...tableCell, fontWeight: 600, color: T.textMuted }}>{a.time}</td>
-                        <td style={{ ...tableCell, color: T.titleColor }}>{a.patient}</td>
-                        <td style={tableCell}>{a.type}</td>
-                        <td style={tableCell}><ApptBadge status={a.status} /></td>
+                <div style={tableFrame}>
+                  <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                    <thead>
+                      <tr>
+                        <th style={tableHead}>Time</th>
+                        <th style={tableHead}>Patient</th>
+                        <th style={tableHead}>Type</th>
+                        <th style={tableHead}>Status</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody>
+                      {APPOINTMENTS.slice(0, 5).map(a => (
+                        <tr key={a.id} onMouseEnter={e => e.currentTarget.style.background = T.rowHover} onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
+                          <td style={{ ...tableCell, fontWeight: 600, color: T.textMuted }}>{a.time}</td>
+                          <td style={{ ...tableCell, color: T.titleColor }}>{a.patient}</td>
+                          <td style={tableCell}>{a.type}</td>
+                          <td style={tableCell}><ApptBadge status={a.status} /></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
             </div>
-          </>
+          </div>
         )}
 
         {/* LEADS TAB */}
@@ -726,18 +915,19 @@ export default function NexusDashboard() {
               <div style={sectionTitle}>All Leads (VANGUARD)</div>
               <div style={{ display: "flex", gap: 8 }}>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginRight: 16 }}>
-                  <div style={{ textAlign: "center" }}>
+                  <div style={summaryStat}>
                     <div style={{ fontSize: 20, fontWeight: 800, color: "#60a5fa" }}>142</div>
                     <div style={{ fontSize: 9, color: T.textFaint, letterSpacing: 1 }}>THIS WEEK</div>
                   </div>
-                  <div style={{ textAlign: "center" }}>
+                  <div style={summaryStat}>
                     <div style={{ fontSize: 20, fontWeight: 800, color: "#4ade80" }}>84%</div>
                     <div style={{ fontSize: 9, color: T.textFaint, letterSpacing: 1 }}>CAPTURE RATE</div>
                   </div>
                 </div>
               </div>
             </div>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 300px", gap: 16 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(280px, 320px)", gap: 18 }}>
+              <div style={tableFrame}>
               <table style={{ width: "100%", borderCollapse: "collapse" }}>
                 <thead>
                   <tr>
@@ -766,19 +956,23 @@ export default function NexusDashboard() {
                   ))}
                 </tbody>
               </table>
+              </div>
               <div>
-                <div style={{ ...card, background: T.subCardBg, marginBottom: 12 }}>
+                <div style={{ ...card, padding: 18, marginBottom: 12 }}>
                   <div style={{ ...sectionTitle, fontSize: 10 }}>Lead Trend (7 Days)</div>
-                  <ResponsiveContainer width="100%" height={140}>
-                    <BarChart data={leadTrend}>
+                  <div style={chartPanel}>
+                  <ResponsiveContainer width="100%" height={150}>
+                    <BarChart data={leadTrend} margin={{ top: 10, right: 4, left: -20, bottom: 0 }}>
+                      <CartesianGrid stroke={T.chartGrid} vertical={false} strokeDasharray="4 4" />
                       <XAxis dataKey="day" tick={{ fontSize: 10, fill: T.textFaint }} axisLine={false} tickLine={false} />
                       <YAxis hide />
-                      <Tooltip contentStyle={{ background: T.tooltipBg, border: T.tooltipBorder, borderRadius: 8, fontSize: 12, color: T.tooltipColor }} />
+                      <Tooltip cursor={{ fill: isLight ? 'rgba(14,165,233,0.05)' : 'rgba(148,163,184,0.08)' }} contentStyle={{ background: T.tooltipBg, border: T.tooltipBorder, borderRadius: 12, fontSize: 12, color: T.tooltipColor }} />
                       <Bar dataKey="leads" fill="#2563eb" radius={[4, 4, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
+                  </div>
                 </div>
-                <div style={{ ...card, background: T.subCardBg }}>
+                <div style={{ ...card, padding: 18 }}>
                   <div style={{ ...sectionTitle, fontSize: 10 }}>By Source</div>
                   {[{ src: "Phone", pct: 48, color: "#2563eb" }, { src: "Web Chat", pct: 28, color: "#7c3aed" }, { src: "Form", pct: 16, color: "#0891b2" }, { src: "SMS", pct: 8, color: "#059669" }].map(s => (
                     <div key={s.src} style={{ marginBottom: 8 }}>
@@ -804,13 +998,14 @@ export default function NexusDashboard() {
               <div style={sectionTitle}>Today's Schedule (TEMPO)</div>
               <div style={{ display: "flex", gap: 16 }}>
                 {[{ label: "Utilization", val: "82%", color: "#4ade80" }, { label: "No-Show Risk", val: "1", color: "#fbbf24" }, { label: "Open Slots", val: "3", color: "#60a5fa" }].map(s => (
-                  <div key={s.label} style={{ textAlign: "center" }}>
+                  <div key={s.label} style={summaryStat}>
                     <div style={{ fontSize: 20, fontWeight: 800, color: s.color }}>{s.val}</div>
                     <div style={{ fontSize: 9, color: T.textFaint, letterSpacing: 1 }}>{s.label.toUpperCase()}</div>
                   </div>
                 ))}
               </div>
             </div>
+            <div style={tableFrame}>
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead>
                 <tr>
@@ -837,6 +1032,7 @@ export default function NexusDashboard() {
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
         )}
 
@@ -847,7 +1043,7 @@ export default function NexusDashboard() {
               <div style={sectionTitle}>Reputation (ECHO)</div>
               <div style={{ display: "flex", gap: 16 }}>
                 {[{ label: "Average", val: "4.8★", color: "#fbbf24" }, { label: "Response Rate", val: "94%", color: "#4ade80" }, { label: "This Month", val: "23", color: "#a78bfa" }].map(s => (
-                  <div key={s.label} style={{ textAlign: "center" }}>
+                  <div key={s.label} style={summaryStat}>
                     <div style={{ fontSize: 20, fontWeight: 800, color: s.color }}>{s.val}</div>
                     <div style={{ fontSize: 9, color: T.textFaint, letterSpacing: 1 }}>{s.label.toUpperCase()}</div>
                   </div>
@@ -857,9 +1053,10 @@ export default function NexusDashboard() {
             <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
               {REVIEWS.map(r => (
                 <div key={r.id} style={{
-                  padding: 16, borderRadius: 8,
+                  padding: 18, borderRadius: 18,
                   background: T.reviewBg,
                   border: r.rating <= 2 ? T.reviewBorderBad : T.reviewBorder,
+                  boxShadow: isLight ? '0 10px 28px rgba(15,23,42,0.04)' : '0 12px 28px rgba(2,6,23,0.16)',
                 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
@@ -890,13 +1087,14 @@ export default function NexusDashboard() {
               <div style={sectionTitle}>Automation Log (FORGE)</div>
               <div style={{ display: "flex", gap: 16 }}>
                 {[{ label: "Total Runs", val: "1,847", color: "#a78bfa" }, { label: "Success Rate", val: `${successRate}%`, color: "#4ade80" }, { label: "Failed", val: "1", color: "#f87171" }].map(s => (
-                  <div key={s.label} style={{ textAlign: "center" }}>
+                  <div key={s.label} style={summaryStat}>
                     <div style={{ fontSize: 20, fontWeight: 800, color: s.color }}>{s.val}</div>
                     <div style={{ fontSize: 9, color: T.textFaint, letterSpacing: 1 }}>{s.label.toUpperCase()}</div>
                   </div>
                 ))}
               </div>
             </div>
+            <div style={tableFrame}>
             <table style={{ width: "100%", borderCollapse: "collapse" }}>
               <thead>
                 <tr>
@@ -927,6 +1125,7 @@ export default function NexusDashboard() {
                 ))}
               </tbody>
             </table>
+            </div>
           </div>
         )}
 
@@ -934,14 +1133,15 @@ export default function NexusDashboard() {
         {activeTab === "layers" && (
           <div style={card}>
             <div style={sectionTitle}>All 13 Layers</div>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 12 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(250px, 1fr))", gap: 14 }}>
               {LAYERS.map(l => (
                 <div key={l.id} style={{
-                  padding: 16, borderRadius: 8,
+                  padding: 18, borderRadius: 20,
                   background: l.status === "active" ? T.layerBgActive : T.layerBgInactive,
                   border: `1px solid ${l.status === "active" ? l.color + "30" : T.layerBorderInactive}`,
                   opacity: l.status === "active" ? 1 : 0.6,
                   borderTop: `3px solid ${l.status === "active" ? l.color : T.layerBorderTopInactive}`,
+                  boxShadow: isLight ? '0 10px 28px rgba(15,23,42,0.04)' : '0 12px 28px rgba(2,6,23,0.14)',
                 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -971,13 +1171,17 @@ export default function NexusDashboard() {
 
         {/* FOOTER */}
         <div style={{
-          marginTop: 24, padding: "16px 0",
+          marginTop: 28, padding: "18px 20px",
           borderTop: T.footerBorder,
           display: "flex", justifyContent: "space-between", alignItems: "center",
+          background: T.subCardBg,
+          borderRadius: 20,
+          border: T.tableBorder,
         }}>
           <span style={{ fontSize: 10, color: T.footerText, letterSpacing: 2 }}>NEXUS v1.0 · CATALYST AI · CONFIDENTIAL</span>
           <span style={{ fontSize: 10, color: T.footerText }}>Data refreshes every 60 seconds · Supabase Real-Time</span>
         </div>
+        </main>
       </div>
     </div>
   );
